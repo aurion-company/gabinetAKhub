@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 56" width="330" height="56" fill="none">
+  <!-- Monograma oficial ak (estilo geométrico limpo da jaqueta e telão oficial AK) -->
+  <rect x="2" y="4" width="48" height="48" rx="13" fill="#0052CC"/>
+  <!-- Microdetalhe Athos Bulcão no canto do selo -->
+  <path d="M2 17C9.18 17 15 11.18 15 4H2V17Z" fill="#FFD600"/>
+  <text x="26" y="37" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', sans-serif" font-weight="800" font-size="25" letter-spacing="-0.05em" fill="#FFFFFF">ak</text>
+
+  <!-- Tipografia Oficial André Kubitschek -->
+  <text x="62" y="29" font-family="'Plus Jakarta Sans', 'Inter', sans-serif" font-weight="800" font-size="21" letter-spacing="-0.025em" fill="#0A224E">André Kubitschek</text>
+  <text x="63" y="45" font-family="'Inter', sans-serif" font-weight="600" font-size="9.5" letter-spacing="0.2em" fill="#0052CC">MANDATO VIVO • DF</text>
+</svg>

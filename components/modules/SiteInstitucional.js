@@ -1,34 +1,40 @@
 'use client';
 
-import React, { useState } from 'react';
-import { 
-  Eye, 
-  EyeOff, 
-  AlertCircle, 
-  ArrowLeft, 
-  Building2, 
-  Users, 
-  ClipboardList, 
-  MessageSquare, 
-  Compass, 
-  Sparkles, 
-  ShieldCheck, 
-  CreditCard,
-  Lock,
+import React, { useState, useEffect } from 'react';
+import {
+  Eye,
+  EyeOff,
+  AlertCircle,
+  ArrowLeft,
   CheckCircle2,
-  KeyRound
+  KeyRound,
+  ArrowRight
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+  useReducedMotion
+} from 'framer-motion';
 
 export default function SiteInstitucional({ onLogin }) {
   const router = useRouter();
+  const prefersReducedMotion = useReducedMotion();
+  const [isDesktop, setIsDesktop] = useState(true);
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  // Estados para troca obrigatória de senha no primeiro acesso (Funcionários do Gabinete)
+  // Estados de foco interativo para nitidez dos traços da CLDF (blur(2px) opacity 0.20 -> blur(0) opacity 0.40)
+  const [isHovered, setIsHovered] = useState(false);
+  const [isLoginFocused, setIsLoginFocused] = useState(false);
+
+  // Estados para troca obrigatória de senha no primeiro acesso
   const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
@@ -37,28 +43,61 @@ export default function SiteInstitucional({ onLogin }) {
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [changePasswordSuccess, setChangePasswordSuccess] = useState(false);
 
-  const quickModules = [
-    { icon: Building2, label: 'Gabinete' },
-    { icon: Users, label: 'Eleitores' },
-    { icon: ClipboardList, label: 'Demandas' },
-    { icon: MessageSquare, label: 'WhatsApp' },
-    { icon: Compass, label: 'Geomapa' },
-    { icon: Sparkles, label: 'IA Gemini' },
-    { icon: ShieldCheck, label: 'Segurança' },
-    { icon: CreditCard, label: 'Arrecadação' },
-  ];
+  useEffect(() => {
+    const checkViewport = () => setIsDesktop(window.innerWidth >= 1024);
+    checkViewport();
+    window.addEventListener('resize', checkViewport);
+    return () => window.removeEventListener('resize', checkViewport);
+  }, []);
 
+  const isCLDFSharp = isHovered || isLoginFocused || isLoading;
+
+  // =========================================================================
+  // PARALLAX 3D SUTIL NO MOUSE (0.3x CLDF | 0.6x Halo | 1x André, sem deslocar para baixo)
+  // =========================================================================
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  const smoothX = useSpring(mouseX, { stiffness: 110, damping: 24 });
+  const smoothY = useSpring(mouseY, { stiffness: 110, damping: 24 });
+
+  const cldfX = useTransform(smoothX, [-0.5, 0.5], [-8, 8]);
+  const cldfY = useTransform(smoothY, [-0.5, 0.5], [-5, 5]);
+
+  const haloX = useTransform(smoothX, [-0.5, 0.5], [-14, 14]);
+
+  const andreX = useTransform(smoothX, [-0.5, 0.5], [-18, 18]);
+  const andreRotateY = useTransform(smoothX, [-0.5, 0.5], [-3, 3]);
+  const andreRotateX = useTransform(smoothY, [-0.5, 0.5], [2, -2]);
+
+  const handleShellMouseMove = (e) => {
+    if (!isDesktop || prefersReducedMotion) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    mouseX.set(nx);
+    mouseY.set(ny);
+  };
+
+  const handleShellMouseLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+    setIsHovered(false);
+  };
+
+  // =========================================================================
+  // AUTENTICAÇÃO PRESERVADA 100%
+  // =========================================================================
   const handleLogin = async (e) => {
     e.preventDefault();
+    setIsLoginFocused(true);
     setIsLoading(true);
     setError('');
 
     try {
       const response = await fetch('/api/auth', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
       });
 
@@ -68,7 +107,6 @@ export default function SiteInstitucional({ onLogin }) {
         throw new Error(data.error || 'Falha ao autenticar.');
       }
 
-      // Se o usuário entrou com a senha padrão de gabinete (primeiro acesso)
       if (data.mustChangePassword) {
         setShowChangePasswordModal(true);
         return;
@@ -76,7 +114,6 @@ export default function SiteInstitucional({ onLogin }) {
 
       if (onLogin) onLogin();
       else router.push('/painel');
-
     } catch (err) {
       setError(err.message || 'Erro ao conectar com o servidor.');
     } finally {
@@ -126,327 +163,972 @@ export default function SiteInstitucional({ onLogin }) {
         if (onLogin) onLogin();
         else router.push('/painel');
       }, 1200);
-
     } catch (err) {
       setChangePasswordError('Erro ao conectar com o servidor. Tente novamente.');
       setIsChangingPassword(false);
     }
   };
 
-  return (
-    <>
-      <style dangerouslySetInnerHTML={{__html: `
-        .login-wrapper { display: flex; width: 100vw; min-height: 100vh; overflow-x: hidden; font-family: "Inter", sans-serif; background-color: #0b141a; }
-        .login-left { flex: 1; background-color: #0284c7; position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: 3.5rem 4rem; color: #fff; overflow: hidden; }
-        .login-right { flex: 0 0 520px; background-color: #0b141a; display: flex; flex-direction: column; padding: 3.5rem 3rem; position: relative; border-left: 1px solid rgba(255,255,255,0.05); }
-        @media (max-width: 900px) {
-          .login-wrapper { flex-direction: column; }
-          .login-left { padding: 2rem !important; }
-          .login-right { flex: 1; width: 100%; max-width: 100%; padding: 2rem !important; border-left: none; border-top: 1px solid rgba(255,255,255,0.05); }
-        }
-      `}} />
-    <div className="login-wrapper">
-      
-      {/* LADO ESQUERDO: Branding e Comunicação (Azul GabinetAK HUB) */}
-      <div className="login-left">
-        
-        {/* Glows decorativos */}
-        <div style={{ position: 'absolute', top: '-15%', left: '-15%', width: '500px', height: '500px', background: 'radial-gradient(circle, rgba(255,255,255,0.25) 0%, transparent 70%)', borderRadius: '50%', pointerEvents: 'none' }} />
-        <div style={{ position: 'absolute', bottom: '-20%', right: '-10%', width: '600px', height: '600px', background: 'radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%)', borderRadius: '50%', pointerEvents: 'none' }} />
+  const enableParallax = isDesktop && !prefersReducedMotion;
 
-        {/* LOGO OFICIAL GABINETAK - CORES NATURAIS NÍTIDAS */}
-        <div style={{ zIndex: 10, display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
-          <img 
-            src="/logo/horizontal.svg" 
-            alt="GabinetAK HUB" 
-            style={{ 
-              height: '56px', 
-              objectFit: 'contain', 
-              display: 'block' 
-            }} 
+  return (
+    <div
+      className="ak-login-shell"
+      onMouseMove={handleShellMouseMove}
+      onMouseLeave={handleShellMouseLeave}
+    >
+      <style jsx global>{`
+        html,
+        body {
+          background-color: #FFFFFF !important;
+          background-image: none !important;
+          color: #0A224E !important;
+          font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+          margin: 0;
+          padding: 0;
+        }
+        @media (min-width: 1024px) {
+          html,
+          body {
+            height: 100vh;
+            overflow: hidden !important;
+          }
+        }
+        @keyframes akSpin {
+          to {
+            transform: rotate(360deg);
+          }
+        }
+
+        /* ===============================================================
+           CONTAINER PRINCIPAL: 100vh x 100vw ZERO SCROLL NO DESKTOP
+           =============================================================== */
+        .ak-login-shell {
+          display: grid;
+          grid-template-columns: 30% 70%;
+          width: 100vw;
+          height: 100vh;
+          max-height: 100vh;
+          overflow: hidden;
+          background: #FFFFFF;
+          box-sizing: border-box;
+        }
+
+        /* ===============================================================
+           LADO ESQUERDO — RELATIVE + ABSOLUTE (SOBREPOSIÇÃO REAL EM CAMADAS)
+           =============================================================== */
+        .ak-login-shell .ak-stage-left {
+          position: relative;
+          width: 100%;
+          height: 100vh;
+          overflow: hidden;
+          background: radial-gradient(
+            circle at 50% 48%,
+            #FFFFFF 0%,
+            rgba(239, 246, 255, 0.5) 55%,
+            #F8FAFC 100%
+          );
+          border-right: 1px solid rgba(226, 232, 240, 0.8);
+          perspective: 1200px;
+          -webkit-perspective: 1200px;
+        }
+
+        /* Assinatura Discreta no Topo Esquerdo (z-30) — Bloco da Logo +20% */
+        .ak-login-shell .ak-stage-brand {
+          position: absolute;
+          top: 26px;
+          left: 22px;
+          right: 18px;
+          z-index: 30;
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+        }
+
+        .ak-login-shell .ak-brand-monogram {
+          height: 36px;
+          width: auto;
+          object-fit: contain;
+          display: block;
+          flex-shrink: 0;
+        }
+
+        .ak-login-shell .ak-brand-divider {
+          width: 1.5px;
+          height: 34px;
+          background: rgba(10, 34, 78, 0.16);
+          flex-shrink: 0;
+        }
+
+        .ak-login-shell .ak-brand-meta {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+        }
+
+        .ak-login-shell .ak-brand-title {
+          font-family: var(--font-jakarta), 'Plus Jakarta Sans', sans-serif;
+          font-size: 1.05rem;
+          font-weight: 800;
+          letter-spacing: 0.1em;
+          color: #0A224E;
+          text-transform: uppercase;
+          display: flex;
+          align-items: center;
+          gap: 0.45rem;
+          line-height: 1.15;
+        }
+
+        .ak-login-shell .ak-yellow-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background: #FFD600;
+          display: inline-block;
+          flex-shrink: 0;
+        }
+
+        .ak-login-shell .ak-brand-sub {
+          font-size: 0.98rem;
+          font-weight: 500;
+          color: #64748B;
+        }
+
+        /* CAMADA Z-0 (Painel Esquerdo): Foto aérea noturna da CLDF atrás do André com opacidade 20% */
+        .ak-login-shell .ak-cldf-photo-layer {
+          position: absolute;
+          inset: -16px;
+          z-index: 0;
+          pointer-events: none;
+          overflow: hidden;
+        }
+
+        .ak-login-shell .ak-cldf-photo-img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          object-position: center;
+          opacity: 0.2;
+          display: block;
+          user-select: none;
+        }
+
+        /* CAMADA Z-0 (Painel Direito / Modal do Login): Traços da CLDF no blur -> 100% nítido no hover/foco */
+        .ak-login-shell .ak-login-cldf-layer {
+          position: absolute;
+          inset: 0;
+          z-index: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          pointer-events: none;
+          padding: 1.5rem;
+          overflow: hidden;
+        }
+
+        .ak-login-shell .ak-cldf-img {
+          width: 96%;
+          max-width: 920px;
+          height: auto;
+          max-height: 88vh;
+          object-fit: contain;
+          mix-blend-mode: multiply;
+          user-select: none;
+          display: block;
+        }
+
+        /* Suavização lateral apenas sobre a camada z-0 (fica em z-1, NUNCA sobre a foto z-20) */
+        .ak-login-shell .ak-cldf-side-mask {
+          position: absolute;
+          inset: 0;
+          z-index: 1;
+          pointer-events: none;
+          background: linear-gradient(
+            90deg,
+            rgba(248, 250, 252, 0.9) 0%,
+            rgba(248, 250, 252, 0) 12%,
+            rgba(248, 250, 252, 0) 88%,
+            rgba(248, 250, 252, 0.9) 100%
+          );
+        }
+
+        /* CAMADA Z-10: Halo radial suave atrás do André */
+        .ak-login-shell .ak-halo-layer {
+          position: absolute;
+          bottom: 4%;
+          left: 50%;
+          width: 420px;
+          height: 420px;
+          margin-left: -210px;
+          border-radius: 50%;
+          background: radial-gradient(
+            circle,
+            rgba(43, 125, 233, 0.14) 0%,
+            rgba(0, 82, 204, 0.05) 48%,
+            rgba(255, 255, 255, 0) 74%
+          );
+          filter: blur(34px);
+          z-index: 10;
+          pointer-events: none;
+        }
+
+        /* CAMADA Z-20: Foto do André sobreposta na frente dos traços, 100% visível em bottom-0 */
+        .ak-login-shell .ak-portrait-anchor {
+          position: absolute;
+          bottom: 0;
+          left: 50%;
+          transform: translateX(-50%);
+          z-index: 20;
+          width: 100%;
+          display: flex;
+          align-items: flex-end;
+          justify-content: center;
+          pointer-events: none;
+        }
+
+        .ak-login-shell .ak-portrait-img {
+          height: 65vh;
+          max-height: 600px;
+          width: auto;
+          max-width: 90%;
+          object-fit: contain;
+          object-position: bottom center;
+          display: block;
+          filter: drop-shadow(0 18px 28px rgba(10, 34, 78, 0.14));
+          user-select: none;
+        }
+
+        /* ===============================================================
+           LADO DIREITO — FORMULÁRIO COMPACTO CENTRALIZADO (ZERO SCROLL)
+           =============================================================== */
+        .ak-login-shell .ak-form-right {
+          height: 100vh;
+          background: #FFFFFF;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          padding: 1.5rem 2.5rem;
+          position: relative;
+          box-sizing: border-box;
+          overflow: hidden;
+        }
+
+        .ak-login-shell .ak-top-nav {
+          display: flex;
+          justify-content: flex-end;
+          align-items: center;
+          flex-shrink: 0;
+        }
+
+        .ak-login-shell .ak-back-link {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.4rem;
+          font-size: 0.82rem;
+          font-weight: 500;
+          color: #64748B;
+          text-decoration: none;
+          transition: color 0.2s ease;
+        }
+
+        .ak-login-shell .ak-back-link:hover {
+          color: #0052CC;
+        }
+
+        .ak-login-shell .ak-form-container {
+          position: relative;
+          z-index: 10;
+          width: 100%;
+          max-width: 410px;
+          margin: auto;
+          padding: 1.75rem 2rem;
+          background: rgba(255, 255, 255, 0.86);
+          backdrop-filter: blur(10px);
+          -webkit-backdrop-filter: blur(10px);
+          border: 1px solid rgba(226, 232, 240, 0.85);
+          border-radius: 20px;
+          box-shadow: 0 20px 48px -18px rgba(10, 34, 78, 0.1);
+          display: flex;
+          flex-direction: column;
+          box-sizing: border-box;
+        }
+
+        .ak-login-shell .ak-form-header {
+          margin-bottom: 1.25rem;
+        }
+
+        .ak-login-shell .ak-accent-bar {
+          width: 28px;
+          height: 3px;
+          border-radius: 99px;
+          background: #FFD600;
+          margin-bottom: 0.7rem;
+        }
+
+        .ak-login-shell .ak-form-title {
+          font-family: var(--font-jakarta), 'Plus Jakarta Sans', sans-serif;
+          font-size: 1.55rem;
+          font-weight: 800;
+          letter-spacing: -0.025em;
+          color: #0A224E;
+          margin: 0 0 0.25rem;
+          line-height: 1.15;
+        }
+
+        .ak-login-shell .ak-form-subtitle {
+          font-size: 0.86rem;
+          color: #64748B;
+          margin: 0;
+          line-height: 1.4;
+        }
+
+        .ak-login-shell .ak-form {
+          display: flex;
+          flex-direction: column;
+          gap: 0.8rem;
+        }
+
+        .ak-login-shell .ak-error-banner {
+          background: #FEF2F2;
+          border: 1px solid #FECACA;
+          color: #B91C1C;
+          padding: 0.6rem 0.85rem;
+          border-radius: 10px;
+          font-size: 0.8rem;
+          font-weight: 500;
+          display: flex;
+          align-items: center;
+          gap: 0.45rem;
+        }
+
+        .ak-login-shell .ak-field {
+          display: flex;
+          flex-direction: column;
+          gap: 0.3rem;
+        }
+
+        .ak-login-shell .ak-field-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+
+        .ak-login-shell .ak-label {
+          font-size: 0.8rem;
+          font-weight: 600;
+          color: #0A224E;
+        }
+
+        .ak-login-shell .ak-hint {
+          font-size: 0.74rem;
+          color: #94A3B8;
+          font-weight: 500;
+        }
+
+        .ak-login-shell .ak-input-wrap {
+          position: relative;
+        }
+
+        .ak-login-shell .ak-input {
+          width: 100%;
+          height: 42px;
+          padding: 0 0.9rem;
+          background: #FFFFFF;
+          border: 1px solid #E2E8F0;
+          border-radius: 11px;
+          color: #0A224E;
+          font-size: 0.88rem;
+          font-family: inherit;
+          outline: none;
+          box-sizing: border-box;
+          transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .ak-login-shell .ak-input.has-icon {
+          padding-right: 2.5rem;
+        }
+
+        .ak-login-shell .ak-input::placeholder {
+          color: #94A3B8;
+        }
+
+        .ak-login-shell .ak-input:focus {
+          border-color: #0052CC;
+          box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.12);
+        }
+
+        .ak-login-shell .ak-eye-btn {
+          position: absolute;
+          right: 0.65rem;
+          top: 50%;
+          transform: translateY(-50%);
+          background: none;
+          border: none;
+          color: #94A3B8;
+          cursor: pointer;
+          padding: 4px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: color 0.15s ease;
+        }
+
+        .ak-login-shell .ak-eye-btn:hover {
+          color: #0A224E;
+        }
+
+        .ak-login-shell .ak-remember {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          font-size: 0.81rem;
+          color: #475569;
+          cursor: pointer;
+          user-select: none;
+        }
+
+        .ak-login-shell .ak-submit-btn {
+          width: 100%;
+          height: 44px;
+          margin-top: 0.2rem;
+          background: #0052CC;
+          color: #FFFFFF;
+          border: none;
+          border-radius: 11px;
+          font-family: var(--font-inter), 'Inter', sans-serif;
+          font-size: 0.9rem;
+          font-weight: 600;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.5rem;
+          box-shadow: 0 2px 10px rgba(0, 82, 204, 0.15);
+          transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+        }
+
+        .ak-login-shell .ak-submit-btn:hover:not(:disabled) {
+          background: #0A224E;
+          transform: translateY(-1px);
+          box-shadow: 0 6px 16px rgba(10, 34, 78, 0.18);
+        }
+
+        .ak-login-shell .ak-submit-btn:disabled {
+          opacity: 0.65;
+          cursor: not-allowed;
+        }
+
+        .ak-login-shell .ak-spinner {
+          width: 17px;
+          height: 17px;
+          border: 2px solid rgba(255, 255, 255, 0.35);
+          border-top-color: #FFFFFF;
+          border-radius: 50%;
+          animation: akSpin 0.8s linear infinite;
+        }
+
+        .ak-login-shell .ak-citizen-footer {
+          margin-top: 1.15rem;
+          padding-top: 1rem;
+          border-top: 1px solid rgba(226, 232, 240, 0.8);
+          text-align: center;
+        }
+
+        .ak-login-shell .ak-citizen-label {
+          font-size: 0.78rem;
+          color: #64748B;
+          margin: 0 0 0.4rem;
+        }
+
+        .ak-login-shell .ak-citizen-links {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-wrap: wrap;
+          gap: 0.65rem;
+          font-size: 0.81rem;
+        }
+
+        .ak-login-shell .ak-citizen-links a {
+          color: #0052CC;
+          text-decoration: none;
+          font-weight: 600;
+          display: inline-flex;
+          align-items: center;
+          gap: 0.22rem;
+          transition: color 0.15s ease;
+        }
+
+        .ak-login-shell .ak-citizen-links a:hover {
+          color: #0A224E;
+        }
+
+        .ak-login-shell .ak-legal-footer {
+          text-align: center;
+          flex-shrink: 0;
+          font-size: 0.72rem;
+          color: #94A3B8;
+        }
+
+        .ak-login-shell .ak-legal-footer a {
+          color: #64748B;
+          text-decoration: underline;
+          text-underline-offset: 2px;
+        }
+
+        .ak-login-shell .ak-legal-footer a:hover {
+          color: #0052CC;
+        }
+
+        /* Cabeçalho Mobile Compacto (< 1024px) */
+        .ak-login-shell .ak-mobile-hero {
+          display: none;
+        }
+
+        @media (max-width: 1023px) {
+          .ak-login-shell {
+            grid-template-columns: 1fr;
+            grid-template-rows: auto 1fr;
+            height: auto;
+            min-height: 100vh;
+            max-height: none;
+            overflow: auto;
+          }
+          .ak-login-shell .ak-stage-left {
+            display: none;
+          }
+          .ak-login-shell .ak-mobile-hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            padding: 1rem 1.25rem;
+            background: #F8FAFC;
+            border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+          }
+          .ak-login-shell .ak-mobile-cldf-bg {
+            position: absolute;
+            right: -8px;
+            bottom: -4px;
+            width: 190px;
+            opacity: 0.16;
+            mix-blend-mode: multiply;
+            pointer-events: none;
+          }
+          .ak-login-shell .ak-mobile-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            position: relative;
+            z-index: 2;
+          }
+          .ak-login-shell .ak-mobile-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 4px 12px rgba(10, 34, 78, 0.12);
+          }
+          .ak-login-shell .ak-form-right {
+            height: auto;
+            padding: 1.5rem 1.5rem 1.75rem;
+            overflow: visible;
+          }
+          .ak-login-shell .ak-top-nav {
+            display: none;
+          }
+          .ak-login-shell .ak-form-container {
+            padding: 0.75rem 0 1.25rem;
+          }
+        }
+      `}</style>
+
+      {/* ================================================================
+          CABEÇALHO COMPACTO MOBILE (< 1024px)
+          ================================================================ */}
+      <div className="ak-mobile-hero">
+        <div className="ak-mobile-brand">
+          <img
+            src="/assets/ak/ak-avatar.png"
+            alt="André Kubitschek"
+            className="ak-mobile-avatar"
+          />
+          <div className="ak-brand-meta">
+            <span className="ak-brand-title">
+              <span className="ak-yellow-dot" />
+              GABINETE ANDRÉ KUBITSCHEK
+            </span>
+            <span className="ak-brand-sub">Distrito Federal</span>
+          </div>
+        </div>
+
+        <a href="/" className="ak-back-link" style={{ position: 'relative', zIndex: 2 }}>
+          <ArrowLeft size={14} /> Site
+        </a>
+
+        <img
+          src="/assets/ak/tracos-cldf.png"
+          alt=""
+          className="ak-mobile-cldf-bg"
+          aria-hidden="true"
+        />
+      </div>
+
+      {/* ================================================================
+          LADO ESQUERDO — SOBREPOSIÇÃO ABSOLUTA REAL: CLDF (z-0) + ANDRÉ (z-20)
+          ================================================================ */}
+      <section
+        className="ak-stage-left"
+        aria-label="Gabinete André Kubitschek - Câmara Legislativa do Distrito Federal"
+      >
+        {/* Assinatura Discreta no Topo Esquerdo (z-30) */}
+        <div className="ak-stage-brand">
+          <img
+            src="/assets/ak/ak-monograma-blue.png"
+            alt="ak"
+            className="ak-brand-monogram"
+          />
+          <span className="ak-brand-divider" />
+          <div className="ak-brand-meta">
+            <span className="ak-brand-title">
+              <span className="ak-yellow-dot" />
+              GABINETE ANDRÉ KUBITSCHEK
+            </span>
+            <span className="ak-brand-sub">Distrito Federal</span>
+          </div>
+        </div>
+
+        {/* CAMADA Z-0 (Fundo Esquerdo): Foto aérea da CLDF atrás do André com opacidade 20% */}
+        <motion.div
+          className="ak-cldf-photo-layer"
+          style={enableParallax ? { x: cldfX, y: cldfY } : undefined}
+          aria-hidden="true"
+        >
+          <img
+            src="/assets/ak/cldf-noite.jpg"
+            alt=""
+            className="ak-cldf-photo-img"
+          />
+        </motion.div>
+
+        {/* Suavização nas bordas da foto aérea (z-1, abaixo do André) */}
+        <div className="ak-cldf-side-mask" aria-hidden="true" />
+
+        {/* CAMADA Z-10: Halo radial suave atrás do André */}
+        <motion.div
+          className="ak-halo-layer"
+          style={enableParallax ? { x: haloX } : undefined}
+          aria-hidden="true"
+        />
+
+        {/* CAMADA Z-20 (Frente): Foto do André 100% visível, ancorada em bottom: 0 */}
+        <div className="ak-portrait-anchor">
+          <motion.div
+            style={
+              enableParallax
+                ? {
+                    x: andreX,
+                    rotateY: andreRotateY,
+                    rotateX: andreRotateX,
+                    display: 'flex',
+                    alignItems: 'flex-end',
+                    justifyContent: 'center',
+                    transformOrigin: 'bottom center'
+                  }
+                : {
+                    display: 'flex',
+                    alignItems: 'flex-end',
+                    justifyContent: 'center'
+                  }
+            }
+          >
+            <img
+              src="/assets/ak/andre-sorrindo-cutout.png"
+              alt="André Kubitschek - Deputado Distrital"
+              className="ak-portrait-img"
+              fetchPriority="high"
+            />
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ================================================================
+          LADO DIREITO — FORMULÁRIO COMPACTO CENTRALIZADO (ZERO SCROLL)
+          ================================================================ */}
+      <section
+        className="ak-form-right"
+        aria-label="Formulário de Acesso ao Gabinete"
+        onFocusCapture={() => setIsLoginFocused(true)}
+        onBlurCapture={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) {
+            setIsLoginFocused(false);
+          }
+        }}
+      >
+        {/* CAMADA Z-0 (Modal do Login): Traços da CLDF com Blur -> 100% Nítido ao passar o mouse ou clicar nos inputs */}
+        <div className="ak-login-cldf-layer" aria-hidden="true">
+          <img
+            src="/assets/ak/tracos-cldf.png"
+            alt=""
+            className="ak-cldf-img"
+            style={{
+              filter: isCLDFSharp ? 'blur(0px)' : 'blur(5px)',
+              opacity: isCLDFSharp ? 0.48 : 0.22,
+              transform: prefersReducedMotion ? 'none' : isCLDFSharp ? 'scale(1.015)' : 'scale(1)',
+              transition: prefersReducedMotion
+                ? 'opacity 250ms ease'
+                : 'filter 450ms ease-out, opacity 450ms ease-out, transform 450ms ease-out'
+            }}
           />
         </div>
 
-        {/* COPY PRINCIPAL E MODULOS ESTILO SISTEMA */}
-        <div style={{ zIndex: 10, maxWidth: '580px', margin: '2rem 0' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', background: 'rgba(255,255,255,0.18)', padding: '0.4rem 0.9rem', borderRadius: '20px', fontSize: '0.8rem', fontWeight: '600', marginBottom: '1.5rem', backdropFilter: 'blur(12px)', border: '1px solid rgba(255,255,255,0.2)' }}>
-            <span style={{ background: '#22c55e', padding: '2px 8px', borderRadius: '12px', marginRight: '8px', color: '#fff', fontSize: '0.75rem', fontWeight: '700' }}>Novo!</span>
-            Plataforma Completa para Campanhas e Mandatos Políticos
-          </div>
-
-          <h1 style={{ fontSize: 'clamp(2.4rem, 3.5vw, 3.4rem)', fontWeight: '900', lineHeight: 1.1, marginBottom: '1.2rem', letterSpacing: '-1px', textShadow: '0 4px 12px rgba(0,0,0,0.12)' }}>
-            Gestão de Gabinete, Campanhas Eleitorais e Arrecadação de Doações!
-          </h1>
-
-          <p style={{ fontSize: '1.1rem', color: 'rgba(255,255,255,0.85)', lineHeight: 1.6, marginBottom: '2.5rem' }}>
-            A solução de inteligência política mais robusta para gerenciar eleitores, demandas comunitárias e mandatos em tempo real.
-          </p>
-
-          {/* ICONES ESTILO SISTEMA (QUADRADOS VIDRO ESCURO DE 1 COR ÚNICA) */}
-          <div style={{ background: 'rgba(7, 16, 26, 0.45)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '16px', padding: '1.2rem 1.5rem', backdropFilter: 'blur(16px)', boxShadow: '0 20px 40px rgba(0,0,0,0.15)' }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.8)', marginBottom: '0.8rem' }}>
-              Módulos Chave do Ecossistema GabinetAK HUB
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.8rem' }}>
-              {quickModules.map((m, idx) => {
-                const IconComponent = m.icon;
-                return (
-                  <div key={idx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.4rem', padding: '0.6rem 0.4rem', background: 'rgba(255,255,255,0.08)', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.12)', transition: 'transform 0.2s' }}>
-                    <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'rgba(255,255,255,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <IconComponent size={18} color="#ffffff" />
-                    </div>
-                    <span style={{ fontSize: '0.72rem', fontWeight: '600', color: '#ffffff', whiteSpace: 'nowrap' }}>{m.label}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* Rodapé do lado esquerdo */}
-        <div style={{ zIndex: 10, fontSize: '0.85rem', color: 'rgba(255,255,255,0.85)' }}>
-          © GabinetAK HUB · Tecnologia para Mandatos e Campanhas
-        </div>
-
-      </div>
-
-      {/* LADO DIREITO: Área de Autenticação (Dark Mode) */}
-      <div className="login-right">
-        
-        {/* Link Voltar para o Site (Portal do Cidadão) */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '2rem' }}>
-          <a 
-            href="/"
-            style={{ 
-              background: 'none', 
-              border: 'none', 
-              color: '#94a3b8', 
-              fontSize: '0.88rem', 
-              cursor: 'pointer', 
-              display: 'inline-flex', 
-              alignItems: 'center', 
-              gap: '0.5rem', 
-              fontWeight: '600', 
-              transition: 'color 0.2s',
-              textDecoration: 'none'
-            }}
-            onMouseEnter={e => e.currentTarget.style.color = '#38bdf8'}
-            onMouseLeave={e => e.currentTarget.style.color = '#94a3b8'}
-          >
-            <ArrowLeft size={16} /> Voltar para o site
+        <div className="ak-top-nav" style={{ position: 'relative', zIndex: 10 }}>
+          <a href="/" className="ak-back-link">
+            <ArrowLeft size={14} />
+            <span>Voltar para o site</span>
           </a>
         </div>
 
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', maxWidth: '400px', margin: '0 auto', width: '100%' }}>
-          
-          {/* LOGO NO LOGIN - ÍCONE OFICIAL GABINETAK */}
-          <div style={{ marginBottom: '1.8rem', textAlign: 'center' }}>
-            <div style={{ width: '64px', height: '64px', borderRadius: '16px', background: '#12141C', border: '1px solid rgba(255,255,255,0.1)', margin: '0 auto 1.2rem', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 20px rgba(0,0,0,0.4)' }}>
-              <img src="/logo/icon.svg" alt="GabinetAK HUB Icon" style={{ height: '42px', width: '42px', objectFit: 'contain' }} />
-            </div>
-            <h2 style={{ fontSize: '1.8rem', fontWeight: '800', color: '#fff', marginBottom: '0.4rem', letterSpacing: '-0.5px' }}>Faça seu login</h2>
-            <p style={{ color: '#94a3b8', fontSize: '0.88rem', lineHeight: 1.4 }}>
-              Acesso exclusivo para <strong>parlamentares e equipe do gabinete</strong> credenciada.
-            </p>
+        <div className="ak-form-container">
+          <div className="ak-form-header">
+            <div className="ak-accent-bar" />
+            <h1 className="ak-form-title">Gabinete André Kubitschek</h1>
+            <p className="ak-form-subtitle">Acesso exclusivo para equipe credenciada.</p>
           </div>
 
-          <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
-            
+          <form onSubmit={handleLogin} className="ak-form">
             {error && (
-              <div style={{ background: 'rgba(239, 68, 68, 0.12)', border: '1px solid #ef4444', color: '#ef4444', padding: '0.8rem 1rem', borderRadius: '10px', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <AlertCircle size={16} /> {error}
+              <div className="ak-error-banner" role="alert">
+                <AlertCircle size={15} style={{ flexShrink: 0 }} />
+                <span>{error}</span>
               </div>
             )}
 
-            {/* Email */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-              <label style={{ fontSize: '0.85rem', fontWeight: '600', color: '#cbd5e1' }}>E-mail corporativo *</label>
-              <input 
-                type="email" 
+            {/* E-mail corporativo */}
+            <div className="ak-field">
+              <label htmlFor="ak-login-email" className="ak-label">
+                E-mail corporativo
+              </label>
+              <input
+                id="ak-login-email"
+                type="email"
                 required
                 value={email}
-                onChange={e => setEmail(e.target.value)}
-                placeholder="assessor@gabinete.com.br"
-                style={{ width: '100%', padding: '0.85rem 1rem', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', color: '#fff', fontSize: '0.9rem', outline: 'none', transition: 'border-color 0.2s', boxSizing: 'border-box' }}
-                onFocus={e => e.target.style.borderColor = '#0ea5e9'}
-                onBlur={e => e.target.style.borderColor = 'rgba(255,255,255,0.1)'}
+                onChange={(e) => setEmail(e.target.value)}
+                onFocus={() => setIsLoginFocused(true)}
+                onClick={() => setIsLoginFocused(true)}
+                onMouseEnter={() => setIsHovered(true)}
+                onMouseLeave={() => setIsHovered(false)}
+                placeholder="nome@gabinete.df.gov.br"
+                className="ak-input"
+                autoComplete="email"
               />
             </div>
 
             {/* Senha */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: '600', color: '#cbd5e1' }}>Senha *</label>
-                <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>Enviada por e-mail</span>
+            <div className="ak-field">
+              <div className="ak-field-head">
+                <label htmlFor="ak-login-password" className="ak-label">
+                  Senha
+                </label>
+                <span className="ak-hint">Enviada por e-mail</span>
               </div>
-              <div style={{ position: 'relative' }}>
-                <input 
-                  type={showPassword ? 'text' : 'password'} 
+              <div className="ak-input-wrap">
+                <input
+                  id="ak-login-password"
+                  type={showPassword ? 'text' : 'password'}
                   required
                   value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  placeholder="PIN / Senha de acesso"
-                  style={{ width: '100%', padding: '0.85rem 1rem', paddingRight: '2.5rem', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', color: '#fff', fontSize: '0.9rem', outline: 'none', transition: 'border-color 0.2s', boxSizing: 'border-box' }}
-                  onFocus={e => e.target.style.borderColor = '#0ea5e9'}
-                  onBlur={e => e.target.style.borderColor = 'rgba(255,255,255,0.1)'}
+                  onChange={(e) => setPassword(e.target.value)}
+                  onFocus={() => setIsLoginFocused(true)}
+                  onClick={() => setIsLoginFocused(true)}
+                  onMouseEnter={() => setIsHovered(true)}
+                  onMouseLeave={() => setIsHovered(false)}
+                  placeholder="Digite sua senha de acesso"
+                  className="ak-input has-icon"
+                  autoComplete="current-password"
                 />
-                <button 
+                <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  style={{ position: 'absolute', right: '0.8rem', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}
+                  className="ak-eye-btn"
+                  aria-label={showPassword ? 'Ocultar senha' : 'Exibir senha'}
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </div>
             </div>
 
-            {/* Checkbox */}
-            <label style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', fontSize: '0.85rem', color: '#94a3b8', cursor: 'pointer' }}>
-              <input type="checkbox" defaultChecked style={{ width: '16px', height: '16px', accentColor: '#0ea5e9', cursor: 'pointer' }} /> Manter conectado no dispositivo
+            {/* Manter conectado */}
+            <label className="ak-remember">
+              <input
+                type="checkbox"
+                defaultChecked
+                style={{ width: 15, height: 15, accentColor: '#0052CC', cursor: 'pointer' }}
+              />
+              <span>Manter conectado no dispositivo</span>
             </label>
 
-            {/* Botão Submit */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginTop: '0.5rem' }}>
-              <button 
-                type="submit" 
-                disabled={isLoading}
-                style={{ width: '100%', padding: '0.9rem', background: 'linear-gradient(135deg, #0ea5e9, #0284c7)', color: '#fff', border: 'none', borderRadius: '10px', fontSize: '1rem', fontWeight: '700', cursor: isLoading ? 'not-allowed' : 'pointer', transition: 'opacity 0.2s', display: 'flex', justifyContent: 'center', alignItems: 'center', boxShadow: '0 4px 14px rgba(14,165,233,0.3)' }}
-              >
-                {isLoading ? <div style={{ width: '20px', height: '20px', border: '2px solid rgba(255,255,255,0.3)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin 1s linear infinite' }} /> : 'Entrar no Sistema'}
-              </button>
-            </div>
+            {/* Botão Principal */}
+            <button
+              type="submit"
+              disabled={isLoading}
+              onClick={() => setIsLoginFocused(true)}
+              onMouseEnter={() => setIsHovered(true)}
+              onMouseLeave={() => setIsHovered(false)}
+              className="ak-submit-btn"
+            >
+              {isLoading ? <span className="ak-spinner" /> : 'Entrar no Sistema'}
+            </button>
 
-            {/* Divisor Cidadão */}
-            <div style={{ marginTop: '1rem', paddingTop: '1.2rem', borderTop: '1px solid rgba(255,255,255,0.08)', textAlign: 'center' }}>
-              <p style={{ fontSize: '0.85rem', color: '#94a3b8', margin: 0 }}>
-                É cidadão ou eleitor?
-              </p>
-              <div style={{ display: 'flex', gap: '0.8rem', justifyContent: 'center', marginTop: '0.6rem' }}>
-                <a href="/" style={{ fontSize: '0.85rem', color: '#38bdf8', textDecoration: 'none', fontWeight: '600' }}>
-                  Acessar Portal do Cidadão &rarr;
+            {/* Acesso Cidadão */}
+            <div className="ak-citizen-footer">
+              <p className="ak-citizen-label">É cidadão ou eleitor?</p>
+              <div className="ak-citizen-links">
+                <a href="/">
+                  <span>Acessar Portal do Cidadão</span>
+                  <ArrowRight size={13} />
                 </a>
-                <span style={{ color: '#475569' }}>·</span>
-                <a href="/cadastro" style={{ fontSize: '0.85rem', color: '#38bdf8', textDecoration: 'none', fontWeight: '700' }}>
-                  Criar Conta Cidadã
-                </a>
+                <span style={{ color: '#CBD5E1' }}>·</span>
+                <a href="/cadastro">Criar Conta Cidadã</a>
               </div>
             </div>
-            
           </form>
         </div>
 
-        <div style={{ textAlign: 'center', marginTop: 'auto', paddingTop: '1.5rem' }}>
-          <p style={{ fontSize: '0.78rem', color: '#64748b' }}>
-            Ambiente criptografado com LGPD. Sujeito aos <a href="/termos-de-uso" style={{ color: '#64748b', textDecoration: 'underline' }}>Termos de Uso</a>.
-          </p>
-        </div>
-      </div>
+        <footer className="ak-legal-footer">
+          Ambiente criptografado com LGPD. Sujeito aos{' '}
+          <a href="/termos-de-uso">Termos de Uso</a>.
+        </footer>
+      </section>
 
-      {/* MODAL DE PRIMEIRO ACESSO — TROCA OBRIGATÓRIA DE SENHA PADRÃO */}
+      {/* ================================================================
+          MODAL DE PRIMEIRO ACESSO (TROCA OBRIGATÓRIA DE SENHA — LIGHT MODE)
+          ================================================================ */}
       {showChangePasswordModal && (
-        <div style={{
-          position: 'fixed',
-          inset: 0,
-          background: 'rgba(0, 0, 0, 0.8)',
-          backdropFilter: 'blur(8px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 9999,
-          padding: '1.5rem'
-        }}>
-          <div style={{
-            background: '#121824',
-            border: '1px solid rgba(255,255,255,0.15)',
-            borderRadius: '20px',
-            maxWidth: '460px',
-            width: '100%',
-            padding: '2.2rem',
-            boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)',
-            color: '#fff',
-            fontFamily: '"Inter", sans-serif'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', marginBottom: '1.2rem' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'rgba(14, 165, 233, 0.15)', border: '1px solid rgba(14, 165, 233, 0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <KeyRound size={24} color="#38bdf8" />
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(10, 34, 78, 0.42)',
+            backdropFilter: 'blur(8px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 9999,
+            padding: '1.5rem'
+          }}
+        >
+          <div
+            style={{
+              background: '#FFFFFF',
+              border: '1px solid #E2E8F0',
+              borderRadius: '20px',
+              maxWidth: '420px',
+              width: '100%',
+              padding: '1.75rem',
+              boxShadow: '0 24px 60px rgba(10, 34, 78, 0.18)',
+              color: '#0A224E'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.9rem' }}>
+              <div
+                style={{
+                  width: 42,
+                  height: 42,
+                  borderRadius: 12,
+                  background: 'rgba(0, 82, 204, 0.08)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              >
+                <KeyRound size={20} color="#0052CC" />
               </div>
               <div>
-                <h3 style={{ fontSize: '1.3rem', fontWeight: '800', margin: 0, color: '#fff' }}>Primeiro Acesso</h3>
-                <span style={{ fontSize: '0.8rem', color: '#38bdf8', fontWeight: '600' }}>Definição Obrigatória de Senha</span>
+                <h3
+                  style={{
+                    fontFamily: "var(--font-jakarta), 'Plus Jakarta Sans', sans-serif",
+                    fontSize: '1.15rem',
+                    fontWeight: 800,
+                    margin: 0,
+                    color: '#0A224E'
+                  }}
+                >
+                  Primeiro Acesso
+                </h3>
+                <span style={{ fontSize: '0.76rem', color: '#0052CC', fontWeight: 600 }}>
+                  Definição Obrigatória de Senha
+                </span>
               </div>
             </div>
 
-            <p style={{ fontSize: '0.88rem', color: '#94a3b8', lineHeight: 1.5, marginBottom: '1.5rem' }}>
-              Você entrou com a senha temporária padrão enviada por e-mail. Por políticas de segurança do Gabinete, defina uma nova senha pessoal definitiva para continuar.
+            <p style={{ fontSize: '0.84rem', color: '#64748B', lineHeight: 1.5, marginBottom: '1rem' }}>
+              Você entrou com uma senha temporária padrão. Defina uma nova senha pessoal definitiva para continuar.
             </p>
 
             {changePasswordError && (
-              <div style={{ background: 'rgba(239, 68, 68, 0.15)', border: '1px solid #ef4444', color: '#ef4444', padding: '0.75rem', borderRadius: '10px', fontSize: '0.82rem', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <AlertCircle size={16} /> {changePasswordError}
+              <div className="ak-error-banner" style={{ marginBottom: '0.85rem' }}>
+                <AlertCircle size={15} />
+                <span>{changePasswordError}</span>
               </div>
             )}
 
             {changePasswordSuccess ? (
-              <div style={{ background: 'rgba(34, 197, 94, 0.15)', border: '1px solid #22c55e', color: '#22c55e', padding: '1rem', borderRadius: '12px', textAlign: 'center' }}>
-                <CheckCircle2 size={32} style={{ margin: '0 auto 0.5rem', display: 'block' }} />
+              <div
+                style={{
+                  background: '#F0FDF4',
+                  border: '1px solid #BBF7D0',
+                  color: '#15803D',
+                  padding: '0.9rem',
+                  borderRadius: '12px',
+                  textAlign: 'center'
+                }}
+              >
+                <CheckCircle2 size={28} style={{ margin: '0 auto 0.35rem', display: 'block' }} />
                 <strong>Senha alterada com sucesso!</strong>
-                <p style={{ fontSize: '0.82rem', margin: '0.3rem 0 0', color: '#86efac' }}>Redirecionando para o painel do gabinete...</p>
+                <p style={{ fontSize: '0.78rem', margin: '0.2rem 0 0', color: '#166534' }}>
+                  Redirecionando para o painel do gabinete...
+                </p>
               </div>
             ) : (
-              <form onSubmit={handleSaveNewPassword} style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-                  <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#cbd5e1' }}>Nova Senha Pessoal *</label>
-                  <div style={{ position: 'relative' }}>
-                    <input 
+              <form onSubmit={handleSaveNewPassword} className="ak-form">
+                <div className="ak-field">
+                  <label className="ak-label">Nova Senha Pessoal</label>
+                  <div className="ak-input-wrap">
+                    <input
                       type={showNewPassword ? 'text' : 'password'}
                       required
                       placeholder="Mínimo de 8 caracteres"
                       value={newPassword}
-                      onChange={e => setNewPassword(e.target.value)}
-                      style={{ width: '100%', padding: '0.8rem 1rem', paddingRight: '2.5rem', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '10px', color: '#fff', fontSize: '0.9rem', outline: 'none', boxSizing: 'border-box' }}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="ak-input has-icon"
                     />
-                    <button 
+                    <button
                       type="button"
                       onClick={() => setShowNewPassword(!showNewPassword)}
-                      style={{ position: 'absolute', right: '0.8rem', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}
+                      className="ak-eye-btn"
                     >
                       {showNewPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-                  <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#cbd5e1' }}>Confirmar Nova Senha *</label>
-                  <input 
+                <div className="ak-field">
+                  <label className="ak-label">Confirmar Nova Senha</label>
+                  <input
                     type={showNewPassword ? 'text' : 'password'}
                     required
                     placeholder="Repita a nova senha"
                     value={confirmNewPassword}
-                    onChange={e => setConfirmNewPassword(e.target.value)}
-                    style={{ width: '100%', padding: '0.8rem 1rem', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '10px', color: '#fff', fontSize: '0.9rem', outline: 'none', boxSizing: 'border-box' }}
+                    onChange={(e) => setConfirmNewPassword(e.target.value)}
+                    className="ak-input"
                   />
                 </div>
 
-                <button 
-                  type="submit"
-                  disabled={isChangingPassword}
-                  style={{
-                    width: '100%',
-                    padding: '0.85rem',
-                    background: 'linear-gradient(135deg, #0ea5e9, #0284c7)',
-                    color: '#fff',
-                    border: 'none',
-                    borderRadius: '10px',
-                    fontSize: '0.95rem',
-                    fontWeight: '700',
-                    cursor: isChangingPassword ? 'not-allowed' : 'pointer',
-                    marginTop: '0.5rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '0.5rem'
-                  }}
-                >
+                <button type="submit" disabled={isChangingPassword} className="ak-submit-btn">
                   {isChangingPassword ? 'Salvando...' : 'Salvar Nova Senha e Acessar'}
                 </button>
               </form>
@@ -454,8 +1136,6 @@ export default function SiteInstitucional({ onLogin }) {
           </div>
         </div>
       )}
-      
     </div>
-    </>
   );
 }

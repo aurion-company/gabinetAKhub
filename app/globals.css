@@ -1,5 +1,4 @@
-﻿/* ===== GABINETAK GESTÃ’O 360 ï¿½ Design System LiquidGlass ===== */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+/* ===== GABINETAK GESTÃ’O 360 ï¿½ Design System LiquidGlass ===== */
 
 /* ========================================================
    PREVENÇÃO DE FOUC (FLASH OF UNSTYLED CONTENT) EM LOGOS E SVGS
@@ -48,7 +47,17 @@ img[src*="horizontal.svg"],
 }
 
 :root {
-  /* ActiveCampaign / GABINETAK Inspired Palette */
+  /* Identidade Visual Oficial André Kubitschek (Portal do Cidadão) */
+  --ak-blue-primary: #0052CC;
+  --ak-blue-deep: #0A224E;
+  --ak-blue-sky: #2B7DE9;
+  --ak-yellow: #FFD600;
+  --ak-green: #1DB954;
+  --ak-bg-light: #F8FAFC;
+  --ak-surface: #FFFFFF;
+  --ak-text-body: #334155;
+
+  /* ActiveCampaign / GABINETAK Inspired Palette (CRM Interno) */
   --bg-base: #000521; /* Very dark blue/purple */
   --bg-surface: rgba(255, 255, 255, 0.03); /* Glass base */
   --bg-elevated: rgba(255, 255, 255, 0.05);
@@ -101,7 +110,7 @@ img[src*="horizontal.svg"],
 html { scroll-behavior: smooth; }
 
 body {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-inter), 'Inter', sans-serif;
   background: var(--bg-base);
   color: var(--text-primary);
   display: block;
@@ -114,6 +123,13 @@ body {
     radial-gradient(circle at 15% 50%, rgba(122, 0, 255, 0.08) 0%, transparent 50%),
     radial-gradient(circle at 85% 30%, rgba(0, 240, 255, 0.05) 0%, transparent 50%);
   background-attachment: fixed;
+}
+
+/* Fundo claro no primeiro byte para o Portal Público sem afetar o Dark Mode do CRM */
+body:has(.ak-portal-root) {
+  background: #F8FAFC;
+  background-image: none;
+  color: #334155;
 }
 
 /* ===== SCROLLBAR ===== */

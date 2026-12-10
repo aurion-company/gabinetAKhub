@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
+import { encryptData } from '@/lib/security';
+import { getClientIp } from '@/lib/rate-limit';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'gabinetak_hub_jwt_secret_2026_hetzner';
+const CITIZEN_PORTAL_TAG = 'Cadastro no Portal Cidadão Gabinete HUB AK';
 
 export async function POST(request) {
   try {
@@ -48,13 +51,25 @@ export async function POST(request) {
             cabinetId: cabinet.id,
             name,
             email,
-            phone: phone || '',
+            phone: phone ? encryptData(phone) : '',
             city: city || 'Brasília',
             state: 'DF',
             neighborhood: city || 'DF',
-            tags: ['CIDADAO_PORTAL', 'CADASTRO_PUBLICO']
+            lgpdAccepted: true,
+            tags: [CITIZEN_PORTAL_TAG, 'CIDADAO_PORTAL']
           }
         });
+
+        // Registra trilha de consentimento LGPD vinculada ao cadastro
+        await prisma.lgpdConsentLog.create({
+          data: {
+            cabinetId: cabinet.id,
+            voterId: voterUser.id,
+            consentGiven: true,
+            ipAddress: getClientIp(request),
+            userAgent: request.headers.get('user-agent') || null
+          }
+        }).catch(() => {});
       }
     } catch (dbErr) {
       console.warn('Banco indisponível para registro de cidadão, usando fallback local:', dbErr.message);

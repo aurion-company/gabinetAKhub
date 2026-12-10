@@ -6,6 +6,7 @@
 
 # Build
 /.next/
+/.cache/
 /out/
 /build
 

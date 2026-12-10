@@ -22,14 +22,14 @@ RUN echo "==> Verificando e atualizando código fonte do GabinetAK HUB..." && \
 
 ENV NEXT_TELEMETRY_DISABLED=1
 
-# Instala dependências
-RUN npm install --legacy-peer-deps
+# Instala dependências (força --include=dev mesmo se Coolify passar NODE_ENV=production no build)
+RUN NODE_ENV=development npm install --include=dev --legacy-peer-deps
 
-# Executa prisma generate se o schema existir
-RUN if [ -d "./prisma" ]; then npx prisma generate; fi
+# Executa prisma generate usando o binário local (Prisma 5) — nunca baixa Prisma 7
+RUN if [ -d "./prisma" ]; then ./node_modules/.bin/prisma generate; fi
 
-# Compila o Next.js (Gera a Home do Cidadão na rota / e o painel em /app)
-RUN npm run build
+# Compila o Next.js (Gera a Home do Cidadão na rota / e o painel em /painel)
+RUN NODE_ENV=production npm run build
 
 # ==========================================
 # 2. RUNNER DE PRODUÇÃO

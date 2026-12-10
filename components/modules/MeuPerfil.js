@@ -1,14 +1,14 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { User, Lock, Bell, Smartphone, Upload, Camera, Save, CheckCircle2, AlertCircle } from 'lucide-react';
 
 export default function MeuPerfil() {
   const [activeTab, setActiveTab] = useState('dados'); // dados, seguranca, preferencias
 
   const [formData, setFormData] = useState({
-    nome: 'SuperAdmin Master',
-    email: 'admin@GabinetAK.com.br',
+    nome: 'Aurion Master',
+    email: 'aurioncompany@gmail.com',
     celular: '(61) 99999-0000',
-    cargo: 'SaaS Superuser'
+    cargo: 'SaaS Superuser (Master Admin)'
   });
 
   return (

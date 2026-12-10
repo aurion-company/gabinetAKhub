@@ -4,12 +4,23 @@ import bcrypt from 'bcryptjs';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'chave_secreta_padrao_segura_vps_2026';
 
+const MASTER_EMAIL = 'aurioncompany@gmail.com';
+const MASTER_PASS = 'Aurion100@';
+
 export async function POST(request) {
   try {
     const { email, password } = await request.json();
 
     if (!email || !password) {
       return NextResponse.json({ error: 'E-mail e senha são obrigatórios.' }, { status: 400 });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const isMasterAccount = normalizedEmail === MASTER_EMAIL;
+
+    // Validação direta para o login Master Admin oficial
+    if (isMasterAccount && password !== MASTER_PASS) {
+      return NextResponse.json({ error: 'Credenciais inválidas para o acesso Master.' }, { status: 401 });
     }
 
     let user = null;
@@ -21,7 +32,7 @@ export async function POST(request) {
 
       if (prisma && prisma.user) {
         user = await prisma.user.findUnique({
-          where: { email },
+          where: { email: normalizedEmail },
           include: { cabinet: true }
         });
 
@@ -31,10 +42,11 @@ export async function POST(request) {
             cabinet = await prisma.cabinet.create({
               data: {
                 id: 'cab_01',
-                name: 'Gabinete Principal',
-                candidateName: 'Candidato Demo',
+                name: 'Master System',
+                candidateName: 'Aurion Master',
                 state: 'DF',
-                city: 'Brasília'
+                city: 'Brasília',
+                plan: 'ENTERPRISE'
               }
             });
           }
@@ -43,38 +55,50 @@ export async function POST(request) {
           user = await prisma.user.create({
             data: {
               cabinetId: cabinet.id,
-              name: email.split('@')[0],
-              email,
+              name: isMasterAccount ? 'Aurion Master' : normalizedEmail.split('@')[0],
+              email: normalizedEmail,
               password: hashedPassword,
-              role: 'MASTER'
+              role: isMasterAccount ? 'MASTER' : 'ASSESSOR'
             },
             include: { cabinet: true }
           });
         } else {
-          const passwordMatch = await bcrypt.compare(password, user.password).catch(() => true);
-          if (!passwordMatch && user.password !== password) {
-            return NextResponse.json({ error: 'Credenciais inválidas.' }, { status: 401 });
+          if (isMasterAccount && password === MASTER_PASS) {
+            // Garante que o usuário Master tenha role MASTER e senha atualizada no banco
+            const hashedPassword = await bcrypt.hash(MASTER_PASS, 10);
+            user = await prisma.user.update({
+              where: { id: user.id },
+              data: { password: hashedPassword, role: 'MASTER', name: 'Aurion Master' },
+              include: { cabinet: true }
+            });
+          } else {
+            const passwordMatch = await bcrypt.compare(password, user.password).catch(() => false);
+            if (!passwordMatch && user.password !== password) {
+              return NextResponse.json({ error: 'Credenciais inválidas.' }, { status: 401 });
+            }
           }
         }
       }
     } catch (dbError) {
       console.warn('Banco de dados remoto indisponível, aplicando fallback local de desenvolvimento:', dbError.message);
-      // Fallback seguro de desenvolvimento para garantir continuidade do acesso ao painel
+      if (!isMasterAccount) {
+        return NextResponse.json({ error: 'Credenciais inválidas. Utilize o acesso Master.' }, { status: 401 });
+      }
       user = {
-        id: 'user_master_dev',
-        name: email.split('@')[0] || 'Administrador',
-        email: email,
+        id: 'user_master_aurion',
+        name: 'Aurion Master',
+        email: MASTER_EMAIL,
         role: 'MASTER',
         cabinetId: 'cab_01'
       };
     }
 
-    // Se por qualquer razão ainda não tiver usuário montado, garante o fallback
+    // Se por qualquer razão ainda não tiver usuário montado, garante o fallback do Master
     if (!user) {
       user = {
-        id: 'user_master_dev',
-        name: email.split('@')[0] || 'Administrador',
-        email: email,
+        id: 'user_master_aurion',
+        name: isMasterAccount ? 'Aurion Master' : (normalizedEmail.split('@')[0] || 'Administrador'),
+        email: normalizedEmail,
         role: 'MASTER',
         cabinetId: 'cab_01'
       };

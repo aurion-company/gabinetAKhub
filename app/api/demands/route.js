@@ -1,14 +1,11 @@
 import { NextResponse } from 'next/server';
-import prisma from '@/lib/prisma';
-import { getSession } from '@/lib/auth';
-
-// Função auxiliar para gerar protocolo
-const generateProtocol = () => {
-  const date = new Date();
-  const year = date.getFullYear();
-  const randomStr = Math.random().toString(36).substring(2, 6).toUpperCase();
-  return `REQ-${year}-${randomStr}`;
-};
+import { getSession, requireRole } from '@/lib/auth';
+import {
+  listDemands,
+  createDemandRecord,
+  updateDemandAndAppendTimeline,
+  deleteDemandRecord
+} from '@/lib/demands-store';
 
 export async function GET(request) {
   try {
@@ -16,26 +13,23 @@ export async function GET(request) {
     if (!session) {
       return NextResponse.json({ error: 'Não autorizado' }, { status: 401 });
     }
-    
-    const cabinetId = session.cabinetId;
+
     const { searchParams } = new URL(request.url);
-    const status = searchParams.get('status');
+    const status = searchParams.get('status') || null;
+    const ra = searchParams.get('ra') || null;
+    const search = searchParams.get('search') || null;
 
-    let whereClause = { cabinetId };
-    
-    if (status) {
-      whereClause.status = status;
-    }
-
-    const demands = await prisma.demand.findMany({
-      where: whereClause,
-      orderBy: { createdAt: 'desc' }
+    const demands = await listDemands({
+      cabinetId: null,
+      status,
+      ra,
+      search
     });
 
     return NextResponse.json(demands);
   } catch (error) {
-    console.error('Erro ao buscar demandas:', error);
-    return NextResponse.json({ error: 'Erro ao buscar dados.' }, { status: 500 });
+    console.error('[GET /api/demands] erro:', error);
+    return NextResponse.json({ error: 'Erro ao buscar demandas.' }, { status: 500 });
   }
 }
 
@@ -47,37 +41,25 @@ export async function POST(request) {
     }
 
     const body = await request.json();
-    const cabinetId = session.cabinetId;
-    
-    await prisma.cabinet.upsert({
-      where: { id: cabinetId },
-      update: {},
-      create: {
-        id: cabinetId,
-        name: 'Gabinete Principal',
-        candidateName: 'Candidato Teste',
-        state: 'SP',
-        city: 'São Paulo'
-      }
+    const created = await createDemandRecord({
+      cabinetId: session.cabinetId || 'cab_01',
+      ra: body.ra || 'Brasília / Plano Piloto',
+      category: body.category || 'Infraestrutura & Asfalto',
+      title: body.title || (body.description || 'Nova Demanda').slice(0, 90),
+      description: body.description || body.title || '',
+      source: 'CRM_INTERNO',
+      status: body.status || 'RECEBIDA',
+      priority: body.priority || 'MEDIA',
+      citizenName: body.citizenName || null,
+      whatsappPhone: body.whatsappPhone || null,
+      assignedTo: body.assignedTo || session.email || 'Equipe Gabinete',
+      tags: Array.isArray(body.tags) ? body.tags : ['CRM Interno']
     });
 
-    const newDemand = await prisma.demand.create({
-      data: {
-        cabinetId,
-        protocol: generateProtocol(),
-        title: body.title || 'Nova Demanda',
-        description: body.description || '',
-        category: body.category || 'Geral',
-        status: body.status || 'ABERTO',
-        priority: body.priority || 'MEDIA',
-        voterId: body.voterId || null
-      }
-    });
-
-    return NextResponse.json(newDemand, { status: 201 });
+    return NextResponse.json(created, { status: 201 });
   } catch (error) {
-    console.error('Erro ao criar demanda:', error);
-    return NextResponse.json({ error: 'Falha ao salvar não banco.' }, { status: 500 });
+    console.error('[POST /api/demands] erro:', error);
+    return NextResponse.json({ error: 'Falha ao criar demanda.' }, { status: 500 });
   }
 }
 
@@ -89,26 +71,69 @@ export async function PATCH(request) {
     }
 
     const body = await request.json();
-    const { id, status } = body;
-
-    if (!id || !status) {
-      return NextResponse.json({ error: 'ID e Status são obrigatórios' }, { status: 400 });
+    const { id, status, assignedTo, officialDocRef, priority } = body;
+    if (!id) {
+      return NextResponse.json({ error: 'ID da demanda é obrigatório.' }, { status: 400 });
     }
 
-    // Verifica se a demanda pertence ao cabinetId da sessão
-    const demandToUpdate = await prisma.demand.findUnique({ where: { id } });
-    if (!demandToUpdate || demandToUpdate.cabinetId !== session.cabinetId) {
-      return NextResponse.json({ error: 'Demanda não encontrada ou sem permissão' }, { status: 403 });
+    const res = await updateDemandAndAppendTimeline(
+      id,
+      {
+        ...(status ? { status } : {}),
+        ...(assignedTo !== undefined ? { assignedTo } : {}),
+        ...(officialDocRef !== undefined ? { officialDocRef } : {}),
+        ...(priority ? { priority } : {})
+      },
+      status
+        ? {
+            message: `Status alterado manualmente para ${status}.`,
+            mode: 'MANUAL',
+            officialDocRef: officialDocRef || null,
+            whatsappStatus: 'NO_WHATSAPP',
+            authorUserId: session.userId,
+            authorName: session.email || 'Equipe Gabinete'
+          }
+        : null
+    );
+
+    if (!res) {
+      return NextResponse.json({ error: 'Demanda não encontrada.' }, { status: 404 });
     }
 
-    const updatedDemand = await prisma.demand.update({
-      where: { id },
-      data: { status }
-    });
-
-    return NextResponse.json(updatedDemand);
+    return NextResponse.json(res.demand);
   } catch (error) {
-    console.error('Erro ao atualizar demanda:', error);
-    return NextResponse.json({ error: 'Falha ao atualizar não banco.' }, { status: 500 });
+    console.error('[PATCH /api/demands] erro:', error);
+    return NextResponse.json({ error: 'Falha ao atualizar demanda.' }, { status: 500 });
+  }
+}
+
+export async function DELETE(request) {
+  try {
+    const session = getSession();
+    if (!session) {
+      return NextResponse.json({ error: 'Não autorizado.' }, { status: 401 });
+    }
+    if (!requireRole(session, ['MASTER', 'POLITICO'])) {
+      return NextResponse.json(
+        { error: 'Apenas o Admin Geral ou Admin Master pode excluir demandas.' },
+        { status: 403 }
+      );
+    }
+
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get('id');
+    if (!id) {
+      return NextResponse.json({ error: 'ID da demanda é obrigatório.' }, { status: 400 });
+    }
+
+    const deleted = await deleteDemandRecord(id);
+    if (!deleted) {
+      return NextResponse.json({ error: 'Demanda não encontrada.' }, { status: 404 });
+    }
+
+    return NextResponse.json({ success: true, deletedId: id });
+  } catch (error) {
+    console.error('[DELETE /api/demands] erro:', error);
+    return NextResponse.json({ error: 'Falha ao excluir demanda.' }, { status: 500 });
   }
 }

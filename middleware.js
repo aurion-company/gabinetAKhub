@@ -14,9 +14,10 @@ export function middleware(request) {
     return NextResponse.redirect(url);
   }
 
-  // Permitir rotas públicas de páginas e estáticos
+  // Permitir rotas públicas de páginas e estáticos (Portal do Cidadão e APIs públicas sanitizadas)
   if (
     pathname === '/' ||
+    pathname.startsWith('/portal') ||
     pathname === '/cadastro' ||
     pathname === '/acessar' ||
     pathname.startsWith('/lgpd') ||
@@ -25,10 +26,19 @@ export function middleware(request) {
     pathname.startsWith('/uso-apis-google') ||
     pathname.startsWith('/s/') ||
     pathname.startsWith('/logo/') ||
+    pathname.startsWith('/assets/') ||
+    pathname.startsWith('/uploads/') ||
     pathname.startsWith('/_next') ||
     pathname.startsWith('/favicon.ico') ||
     pathname.startsWith('/api/auth') ||
-    pathname.startsWith('/api/gemini')
+    pathname.startsWith('/api/gemini') ||
+    pathname.startsWith('/api/public/') ||
+    pathname.startsWith('/api/portal/') ||
+    pathname.startsWith('/api/demandas/publica') ||
+    pathname.startsWith('/api/whatsapp/webhook') ||
+    pathname.startsWith('/api/activepieces/') ||
+    pathname.startsWith('/api/cron/') ||
+    (pathname.startsWith('/api/media/') && !pathname.startsWith('/api/media/upload'))
   ) {
     return NextResponse.next();
   }
@@ -37,7 +47,7 @@ export function middleware(request) {
   // PROTEÇÃO RIGOROSA DO PAINEL DO GABINETE (/painel)
   // Somente assessores/parlamentares autenticados podem entrar
   // ========================================================
-  if (pathname.startsWith('/painel')) {
+  if (pathname.startsWith('/painel') || pathname.startsWith('/admin')) {
     const sessionToken = request.cookies.get('gp360_session')?.value;
 
     if (!sessionToken) {

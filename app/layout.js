@@ -1,8 +1,24 @@
 import './globals.css';
+import { Plus_Jakarta_Sans, Inter } from 'next/font/google';
+import StyledJsxRegistry from './registry';
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['600', '700', '800'],
+  variable: '--font-jakarta',
+  display: 'swap',
+});
+
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-inter',
+  display: 'swap',
+});
 
 export const metadata = {
-  title: 'GabinetAK HUB | Plataforma de Mobilização Eleitoral e Gestão de Gabinete',
-  description: 'Plataforma SaaS com inteligência política, segurança de nível militar AES-256-GCM, LGPD e automação de campanha.',
+  title: 'André Kubitschek | Portal do Cidadão & Mandato Vivo — DF',
+  description: 'Portal público minimalista de transparência, inteligência artificial, emendas parlamentares, projetos na CLDF e participação cidadã no Distrito Federal.',
   icons: {
     icon: '/logo/icon.svg',
     shortcut: '/logo/icon.svg',
@@ -12,7 +28,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="pt-BR" data-theme="dark">
+    <html lang="pt-BR" data-theme="dark" className={`${plusJakarta.variable} ${inter.variable}`}>
       <head>
         <link rel="icon" href="/logo/icon.svg" type="image/svg+xml" />
         {/* CSS Crítico Síncrono no Head: Impede estritamente FOUC de logos e SVGs gigantes no carregamento/F5 */}
@@ -59,7 +75,7 @@ export default function RootLayout({ children }) {
         `}} />
       </head>
       <body>
-        {children}
+        <StyledJsxRegistry>{children}</StyledJsxRegistry>
       </body>
     </html>
   );

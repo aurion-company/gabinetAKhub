@@ -40,6 +40,9 @@ const CampanhasEmail = dynamic(() => import('../../components/modules/CampanhasE
 const CentralWhatsApp = dynamic(() => import('../../components/modules/CentralWhatsApp'), { ssr: false });
 const CampanhasSMS = dynamic(() => import('../../components/modules/CampanhasSMS'), { ssr: false });
 const AutomacaoN8N = dynamic(() => import('../../components/modules/AutomacaoN8N'), { ssr: false });
+const ConstrutorFluxos = dynamic(() => import('../../components/modules/ConstrutorFluxos'), { ssr: false });
+const GestorConteudoPortal = dynamic(() => import('../../components/modules/GestorConteudoPortal'), { ssr: false });
+const AdminChatIAPortal = dynamic(() => import('../../components/modules/AdminChatIAPortal'), { ssr: false });
 
 import { 
   Menu, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Home, Users, ClipboardList, Kanban, Inbox, CalendarDays, CheckSquare, FileText,
@@ -81,6 +84,7 @@ export default function DashboardPage() {
   };
   const [mounted, setMounted] = useState(false);
   const [isAuthVerified, setIsAuthVerified] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
 
   // Verificação rigorosa de autenticação do Gabinete
   useEffect(() => {
@@ -91,6 +95,8 @@ export default function DashboardPage() {
           window.location.href = '/acessar?error=auth_required';
           return;
         }
+        const data = await res.json().catch(() => ({}));
+        if (data?.user) setCurrentUser(data.user);
         setIsAuthVerified(true);
       } catch (e) {
         const hasSession = typeof document !== 'undefined' && document.cookie.includes('gp360_session');
@@ -463,6 +469,9 @@ export default function DashboardPage() {
         { id: 'ajustes_config', label: 'Configurações', minPlan: 'basic', icon: <Settings size={18} /> },
         { id: 'preferencias', label: 'Módulos & Preferências', minPlan: 'basic', icon: <Settings size={18} /> },
         { id: 'master_admin', label: 'Painel Master Admin', minPlan: 'basic', icon: <Crown size={18} /> },
+        { id: 'chat_ia_portal', label: 'Chat IA do Portal', minPlan: 'basic', allowedRoles: ['MASTER', 'POLITICO'], icon: <Sparkles size={18} /> },
+        { id: 'gestor_portal', label: 'Gestor do Portal (CMS)', minPlan: 'basic', icon: <LayoutTemplate size={18} /> },
+        { id: 'construtor_fluxos', label: 'Construtor de Fluxos', minPlan: 'basic', masterOnly: true, icon: <Network size={18} /> },
         { id: 'ajustes_usuarios', label: 'Usuários', minPlan: 'basic', icon: <UserCog size={18} /> },
         { id: 'ajustes_setores', label: 'Setores', minPlan: 'basic', icon: <Briefcase size={18} /> },
         { id: 'conta_minha_conta', label: 'Minha Conta', minPlan: 'basic', icon: <User size={18} /> },
@@ -867,6 +876,8 @@ export default function DashboardPage() {
 
             return categoriesToRender.map((cat, idx) => {
               const filteredItems = cat.items.filter(item => 
+                (!item.masterOnly || currentUser?.role === 'MASTER') &&
+                (!item.allowedRoles || item.allowedRoles.includes(currentUser?.role)) &&
                 item.label.toLowerCase().includes(searchTerm)
               );
               if (filteredItems.length === 0) return null;
@@ -1030,10 +1041,10 @@ export default function DashboardPage() {
                   borderRadius: '12px', padding: '1rem', zIndex: 9999, boxShadow: '0 10px 40px rgba(0,0,0,0.7)'
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', paddingBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                    <div className="user-avatar" style={{ width: 45, height: 45, fontSize: '1rem' }}>EG</div>
+                    <div className="user-avatar" style={{ width: 45, height: 45, fontSize: '1rem' }}>AU</div>
                     <div>
-                      <div style={{ fontWeight: '700', fontSize: '0.95rem' }}>GabinetAK Oficial</div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>admin@GabinetAK.com.br</div>
+                      <div style={{ fontWeight: '700', fontSize: '0.95rem' }}>Aurion Master</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>aurioncompany@gmail.com</div>
                       <div style={{ marginTop: '0.3rem' }}><span className="pricing-badge">{userPlan.toUpperCase()} PLAN</span></div>
                     </div>
                   </div>
@@ -1274,6 +1285,14 @@ export default function DashboardPage() {
             </div>
           )}
 
+          {/* GESTOR DE CONTEÚDO DO PORTAL PÚBLICO (CMS: EMENDAS, PROJETOS, NOTÍCIAS, FOTOS E TEXTOS) */}
+          {activePage === 'gestor_portal' && <GestorConteudoPortal />}
+
+          {/* CONSTRUTOR DE FLUXOS WHATSAPP (EXCLUSIVO ADMIN MASTER) */}
+          {activePage === 'construtor_fluxos' && currentUser?.role === 'MASTER' && (
+            <ConstrutorFluxos />
+          )}
+
           {/* GESTÃO DE USUÁRIOS & MASTER ADMIN */}
           {['master_admin', 'admin_master'].includes(activePage) && (
             <MasterAdmin 
@@ -1358,6 +1377,9 @@ export default function DashboardPage() {
 
           {/* ASSISTENTE DE IA AVANÇADO */}
           {['ia_assistente', 'ia_sentimento'].includes(activePage) && <AssistenteIA />}
+
+          {/* CHAT IA DO PORTAL DO CIDADÃO (RBAC: MASTER & POLITICO) */}
+          {activePage === 'chat_ia_portal' && <AdminChatIAPortal />}
 
           {/* GESTÃO DE FATURAS & ASSINATURAS */}
           {['conta_faturas', 'faturas', 'conta_assinaturas', 'assinaturas'].includes(activePage) && <GestaoFaturas />}
@@ -1573,7 +1595,7 @@ export default function DashboardPage() {
           )}
 
           {/* FALLBACK PARA MDULOS EM CONSTRUÇÃO */}
-          {!['home', 'admin-master', 'master_admin', 'admin_master', 'mkt_trafego', 'cadastros', 'demandas', 'kanban', 'forms', 'whatsapp', 'wa_oficial', 'wa_eleitoral', 'wa_campanha', 'wa_massa', 'wa_auto', 'sms_envio', 'ligacoes_auto', 'meta', 'ia', 'seguranca', 'preferencias', 'agenda_wa', 'doc_oficios', 'geomapeamento', 'email_envio', 'email_templates', 'rel_demandas', 'rel_cadastros', 'rel_ranking', 'ia_assistente', 'ia_mkt', 'ia_sentimento', 'ajustes_usuarios', 'usuarios', 'seg_acessos', 'logs_auditoria', 'ferr_assinador', 'ajustes_config', 'meu_perfil', 'conta_perfil', 'conta_faturas', 'faturas', 'conta_assinaturas', 'assinaturas', 'conta_minha_conta', 'conta_minhas_contas', 'ferr_links', 'ferr_qr', 'mkt_molduras', 'doc_etiquetas', 'doc_tipos', 'doc_recebidos', 'doc_lista', 'pag_candidato', 'atendimento', 'leads', 'crm_atendimento', 'crm_demandas', 'crm_suporte', 'crm_assuntos', 'leg_pl', 'leg_emendas', 'leg_verbas', 'leg_resultados', 'prod_tarefas', 'prod_assuntos', 'mkt_digital', 'mkt_fluxos', 'painel_arrecadacao', 'criador_doacao', 'pag_conversao', 'map_eleitor', 'notificacoes', 'dashboard'].includes(activePage) && (
+          {!['home', 'admin-master', 'master_admin', 'admin_master', 'chat_ia_portal', 'gestor_portal', 'construtor_fluxos', 'mkt_trafego', 'cadastros', 'demandas', 'kanban', 'forms', 'whatsapp', 'wa_oficial', 'wa_eleitoral', 'wa_campanha', 'wa_massa', 'wa_auto', 'sms_envio', 'ligacoes_auto', 'meta', 'ia', 'seguranca', 'preferencias', 'agenda_wa', 'doc_oficios', 'geomapeamento', 'email_envio', 'email_templates', 'rel_demandas', 'rel_cadastros', 'rel_ranking', 'ia_assistente', 'ia_mkt', 'ia_sentimento', 'ajustes_usuarios', 'usuarios', 'seg_acessos', 'logs_auditoria', 'ferr_assinador', 'ajustes_config', 'meu_perfil', 'conta_perfil', 'conta_faturas', 'faturas', 'conta_assinaturas', 'assinaturas', 'conta_minha_conta', 'conta_minhas_contas', 'ferr_links', 'ferr_qr', 'mkt_molduras', 'doc_etiquetas', 'doc_tipos', 'doc_recebidos', 'doc_lista', 'pag_candidato', 'atendimento', 'leads', 'crm_atendimento', 'crm_demandas', 'crm_suporte', 'crm_assuntos', 'leg_pl', 'leg_emendas', 'leg_verbas', 'leg_resultados', 'prod_tarefas', 'prod_assuntos', 'mkt_digital', 'mkt_fluxos', 'painel_arrecadacao', 'criador_doacao', 'pag_conversao', 'map_eleitor', 'notificacoes', 'dashboard'].includes(activePage) && (
             <div className="section-card liquid-glass" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '50vh', textAlign: 'center' }}>
               <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🚧</div>
               <h2 style={{ fontSize: '1.5rem', fontWeight: '700', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>Módulo em Construção</h2>

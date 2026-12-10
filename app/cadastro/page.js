@@ -121,6 +121,7 @@ export default function CadastroCidadaoPage() {
           position: absolute;
           top: 24px;
           left: 24px;
+          z-index: 2;
         }
 
         .btn-back {
@@ -146,60 +147,40 @@ export default function CadastroCidadaoPage() {
         }
 
         .register-card {
+          position: relative;
+          z-index: 2;
           width: 100%;
           max-width: 520px;
-          background: #FFFFFF;
+          background: rgba(255, 255, 255, 0.94);
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
           border: 1px solid #E2E8F0;
           border-radius: 20px;
           padding: 2.5rem 2.2rem;
-          box-shadow: 0 10px 30px -4px rgba(0, 0, 0, 0.06);
+          box-shadow: 0 14px 36px -6px rgba(10, 34, 78, 0.1);
           box-sizing: border-box;
         }
 
         .brand-header {
           display: flex;
           align-items: center;
-          gap: 0.65rem;
-          margin-bottom: 1.5rem;
+          gap: 0.75rem;
+          margin-bottom: 1.75rem;
         }
 
-        .brand-icon-box {
-          width: 34px;
-          height: 34px;
-          background: #0038FF;
-          border-radius: 8px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          box-shadow: 0 2px 8px rgba(0, 56, 255, 0.25);
+        .ak-cadastro-monogram {
+          height: 36px;
+          width: auto;
+          object-fit: contain;
+          display: block;
+          flex-shrink: 0;
         }
 
-        .brand-icon-img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-        }
-
-        .brand-name {
-          font-size: 1.25rem;
-          font-weight: 700;
-          color: #0F172A;
-          letter-spacing: -0.03em;
-        }
-
-        .brand-accent {
-          color: #0038FF;
-          font-weight: 900;
-        }
-
-        .brand-tag {
-          font-size: 0.65rem;
-          font-weight: 900;
-          background: #EEF2FF;
-          color: #0038FF;
-          padding: 2px 6px;
-          border-radius: 4px;
-          letter-spacing: 0.05em;
+        .ak-cadastro-wordmark {
+          height: 44px;
+          width: auto;
+          object-fit: contain;
+          display: block;
         }
 
         .register-title {
@@ -364,23 +345,13 @@ export default function CadastroCidadaoPage() {
         }
 
         .link-text {
-          color: #0038FF;
+          color: #0052CC;
           font-weight: 700;
           text-decoration: none;
         }
 
         .link-text:hover {
           text-decoration: underline;
-        }
-
-        .staff-note {
-          background: #F1F5F9;
-          border-radius: 8px;
-          padding: 0.75rem;
-          font-size: 0.78rem;
-          color: #475569;
-          line-height: 1.4;
-          margin-top: 0.5rem;
         }
       `}</style>
 
@@ -393,20 +364,16 @@ export default function CadastroCidadaoPage() {
 
       <div className="register-card">
         <div className="brand-header">
-          <div className="brand-icon-box" style={{ width: 32, height: 32, minWidth: 32, minHeight: 32, maxWidth: 32, maxHeight: 32, overflow: 'hidden', flexShrink: 0 }}>
-            <img 
-              src="/logo/icon.svg" 
-              alt="GabinetAK" 
-              width="32" 
-              height="32" 
-              style={{ width: '32px', height: '32px', maxWidth: '32px', maxHeight: '32px', objectFit: 'cover', display: 'block' }}
-              className="brand-icon-img" 
-            />
-          </div>
-          <span className="brand-name">
-            gabinet<span className="brand-accent">ak</span>
-          </span>
-          <span className="brand-tag">HUB</span>
+          <img
+            src="/assets/ak/ak-monograma-blue.png"
+            alt="ak"
+            className="ak-cadastro-monogram"
+          />
+          <img
+            src="/assets/ak/logo-original.png"
+            alt="André Kubitschek"
+            className="ak-cadastro-wordmark"
+          />
         </div>
 
         <h1 className="register-title">Crie sua Conta Cidadã</h1>
@@ -535,14 +502,6 @@ export default function CadastroCidadaoPage() {
         <div className="card-footer">
           <div>
             Já tem uma conta cidadã? <a href="/acessar" className="link-text">Fazer Login</a>
-          </div>
-
-          <div className="staff-note">
-            🏛️ <strong>Atenção Funcionários do Gabinete:</strong><br />
-            O acesso ao sistema interno administrativo (App) é liberado via e-mail corporativo com senha padrão. 
-            <a href="/acessar" className="link-text" style={{ display: 'block', marginTop: '4px' }}>
-              Acessar Login do Gabinete →
-            </a>
           </div>
         </div>
       </div>

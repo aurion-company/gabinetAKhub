@@ -61,6 +61,8 @@ model Cabinet {
   auditLogs            AuditLog[]
   links                Link[]
   bioPages             BioPage[]
+  automationFlows      AutomationFlow[]
+  flowSessions         FlowSession[]
 }
 
 model User {
@@ -104,19 +106,79 @@ model Voter {
 }
 
 model Demand {
-  id          String   @id @default(uuid())
-  cabinetId   String
-  cabinet     Cabinet  @relation(fields: [cabinetId], references: [id], onDelete: Cascade)
-  protocol    String   @unique
-  title       String
-  description String
-  category    String
-  status      String   @default("ABERTO") // ABERTO, EM_ANDAMENTO, CONCLUIDO, CANCELADO
-  priority    String   @default("MEDIA")  // BAIXA, MEDIA, ALTA, URGENTE
-  voterId     String?
-  assignedTo  String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id               String         @id @default(uuid())
+  cabinetId        String
+  cabinet          Cabinet        @relation(fields: [cabinetId], references: [id], onDelete: Cascade)
+  protocol         String         @unique
+  title            String
+  description      String
+  category         String
+  ra               String?
+  source           String         @default("PORTAL_CIDADAO") // PORTAL_CIDADAO, CRM_INTERNO, WHATSAPP
+  photoUrl         String?
+  citizenName      String?
+  whatsappPhone    String?
+  whatsappLinkedAt DateTime?
+  officialDocRef   String?
+  tags             String[]       @default([])
+  status           String         @default("RECEBIDA") // RECEBIDA, EM_ANALISE, OFICIO_GDF, EM_EXECUCAO, CONCLUIDA, ARQUIVADA
+  priority         String         @default("MEDIA")    // BAIXA, MEDIA, ALTA, URGENTE
+  voterId          String?
+  assignedTo       String?
+  consentAt        DateTime?
+  consentIp        String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  updates          DemandUpdate[]
+}
+
+model DemandUpdate {
+  id                String   @id @default(uuid())
+  demandId          String
+  demand            Demand   @relation(fields: [demandId], references: [id], onDelete: Cascade)
+  previousStatus    String?
+  newStatus         String
+  message           String
+  mode              String   @default("AUTO_1_CLICK") // AUTO_1_CLICK, MANUAL, SYSTEM_WEBHOOK
+  officialDocRef    String?
+  whatsappStatus    String   @default("NO_WHATSAPP")  // SENT, SIMULATED, FAILED, NO_WHATSAPP
+  whatsappMessageId String?
+  authorUserId      String?
+  authorName        String   @default("Sistema")
+  createdAt         DateTime @default(now())
+}
+
+model AutomationFlow {
+  id           String        @id @default(uuid())
+  cabinetId    String
+  cabinet      Cabinet       @relation(fields: [cabinetId], references: [id], onDelete: Cascade)
+  name         String
+  description  String?
+  isActive     Boolean       @default(true)
+  triggerType  String        @default("CONTAINS_PREFIX") // CONTAINS_PREFIX, KEYWORD, FIRST_MESSAGE, BUTTON_CLICK
+  triggerValue String        @default("#AK-2026")
+  nodesJson    Json
+  edgesJson    Json
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  sessions     FlowSession[]
+}
+
+model FlowSession {
+  id            String         @id @default(uuid())
+  cabinetId     String
+  cabinet       Cabinet        @relation(fields: [cabinetId], references: [id], onDelete: Cascade)
+  flowId        String
+  flow          AutomationFlow @relation(fields: [flowId], references: [id], onDelete: Cascade)
+  whatsappPhone String
+  demandId      String?
+  currentNodeId String
+  awaitingField String?        // citizenName, photoUrl, complement, ra
+  variablesJson Json?
+  status        String         @default("RUNNING") // RUNNING, WAITING_INPUT, COMPLETED, HANDOFF
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  expiresAt     DateTime?
 }
 
 model OfficialDoc {
@@ -229,4 +291,82 @@ model BioPage {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
+
+// =======================================================
+// PORTAL DO CIDADÃO MINIMALISTA & MANDATO VIVO (AK - CLDF)
+// =======================================================
+
+model CandidateNews {
+  id          String   @id @default(cuid())
+  title       String
+  summary     String   // Resumo curto (2 linhas) gerado pelo Gemini
+  source      String   // ex: "Metrópoles", "Correio Braziliense", "Agência CLDF"
+  url         String   @unique
+  imageUrl    String?
+  publishedAt DateTime
+  fetchedAt   DateTime @default(now())
+  isRelevant  Boolean  @default(true)
+}
+
+model Amendment {
+  id            String    @id @default(cuid())
+  code          String    @unique // ex: "2026-0052"
+  title         String
+  description   String?
+  ra            String    // Região Administrativa do DF
+  amount        Decimal   @db.Decimal(14, 2)
+  agency        String    // Órgão executor
+  status        String    // PRESENTED | APPROVED | COMMITTED | LIQUIDATED | PAID
+  presentedAt   DateTime?
+  approvedAt    DateTime?
+  committedAt   DateTime?
+  liquidatedAt  DateTime?
+  paidAt        DateTime?
+  stalledNotice String?   // ex: "Ofício nº 118/2026 enviado"
+  sourceUrl     String?
+  isPublic      Boolean   @default(true)
+  updatedAt     DateTime  @updatedAt
+}
+
+model PublicPoll {
+  id           String           @id @default(cuid())
+  question     String
+  optionALabel String
+  optionBLabel String
+  raScope      String?
+  active       Boolean          @default(true)
+  createdAt    DateTime         @default(now())
+  votes        PublicPollVote[]
+}
+
+model PublicPollVote {
+  id        String     @id @default(cuid())
+  pollId    String
+  poll      PublicPoll @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  choice    String     // "A" | "B"
+  ra        String?
+  voterHash String
+  createdAt DateTime   @default(now())
+
+  @@unique([pollId, voterHash])
+}
+
+model PropositionSummaryCache {
+  id            String   @id @default(cuid())
+  propositionId String   @unique
+  code          String
+  summary30s    String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model AiPortalConfig {
+  id        String   @id @default("default")
+  active    Boolean  @default(true)
+  config    Json
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+}
+
+
 
