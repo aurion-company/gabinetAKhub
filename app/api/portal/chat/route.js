@@ -110,39 +110,51 @@ async function callGemini({ systemPrompt, userPrompt, temperature }) {
   // Fallback resiliente via Groq (se configurado no .env e o Gemini estiver indisponível/sem API habilitada)
   const groqKey = process.env.GROQ_API_KEY;
   if (groqKey) {
-    try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 14000);
+    const groqModels = [
+      { id: 'openai/gpt-oss-120b', reasoningEffort: 'low' },
+      { id: 'qwen/qwen3.8-27b' },
+      { id: 'openai/gpt-oss-20b', reasoningEffort: 'low' }
+    ];
+    for (const gm of groqModels) {
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 14000);
 
-      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${groqKey}`
-        },
-        body: JSON.stringify({
-          model: 'llama-3.3-70b-versatile',
+        const bodyPayload = {
+          model: gm.id,
           temperature,
-          max_tokens: 1100,
+          max_tokens: 1800,
           messages: [
             { role: 'system', content: systemPrompt },
             { role: 'user', content: userPrompt }
           ]
-        }),
-        signal: controller.signal
-      });
-
-      clearTimeout(timeout);
-
-      if (res.ok) {
-        const data = await res.json();
-        const text = data?.choices?.[0]?.message?.content;
-        if (text && text.trim().length > 20) {
-          return { text: text.trim(), model: 'groq:llama-3.3-70b-versatile' };
+        };
+        if (gm.reasoningEffort) {
+          bodyPayload.reasoning_effort = gm.reasoningEffort;
         }
+
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${groqKey}`
+          },
+          body: JSON.stringify(bodyPayload),
+          signal: controller.signal
+        });
+
+        clearTimeout(timeout);
+
+        if (res.ok) {
+          const data = await res.json();
+          const text = data?.choices?.[0]?.message?.content;
+          if (text && text.trim().length > 20) {
+            return { text: text.trim(), model: `groq:${gm.id}` };
+          }
+        }
+      } catch {
+        // Tenta próximo modelo Groq
       }
-    } catch {
-      // Fallback para resposta fixa segura
     }
   }
 
