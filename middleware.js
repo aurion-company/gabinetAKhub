@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 
 export function middleware(request) {
   const { pathname, search } = request.nextUrl;
-  const host = (request.headers.get('host') || '').toLowerCase();
+  const rawHost = request.headers.get('x-forwarded-host') || request.headers.get('host') || '';
+  const host = rawHost.split(',')[0].trim().toLowerCase();
 
   // Subdomínio dedicado do Deputado (ex: deputado.ak.app.br ou deputado.localhost:3007)
   const isDeputadoSubdomain = host.startsWith('deputado.');
@@ -23,9 +24,9 @@ export function middleware(request) {
     return NextResponse.rewrite(rewriteUrl);
   }
 
-  // Redirecionamento amigável /login -> /acessar
+  // Redirecionamento amigável /login -> /painel
   if (pathname === '/login') {
-    return NextResponse.redirect(new URL('/acessar', request.url));
+    return NextResponse.redirect(new URL('/painel' + search, request.url));
   }
 
   // Redirecionamento legado /app -> /painel
@@ -69,14 +70,25 @@ export function middleware(request) {
   }
 
   // ========================================================
-  // PROTEÇÃO RIGOROSA DO PAINEL DO GABINETE (/painel)
-  // Somente assessores/parlamentares autenticados podem entrar
+  // PROTEÇÃO DO PAINEL DO GABINETE (/painel e /admin)
+  // - ak.app.br/painel sem sessão exibe a tela de login na própria URL /painel
+  // - Com sessão ativa, carrega o CRM completo do Gabinete
   // ========================================================
-  if (pathname.startsWith('/painel') || pathname.startsWith('/admin')) {
+  if (pathname === '/painel' || pathname === '/painel/') {
+    const sessionToken = request.cookies.get('gp360_session')?.value;
+    if (!sessionToken) {
+      const rewriteUrl = request.nextUrl.clone();
+      rewriteUrl.pathname = '/acessar';
+      return NextResponse.rewrite(rewriteUrl);
+    }
+    return NextResponse.next();
+  }
+
+  if (pathname.startsWith('/painel/') || pathname.startsWith('/admin')) {
     const sessionToken = request.cookies.get('gp360_session')?.value;
 
     if (!sessionToken) {
-      const loginUrl = new URL('/acessar', request.url);
+      const loginUrl = new URL('/painel', request.url);
       loginUrl.searchParams.set('redirect', pathname + search);
       return NextResponse.redirect(loginUrl);
     }

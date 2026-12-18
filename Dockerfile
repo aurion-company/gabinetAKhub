@@ -7,7 +7,7 @@ RUN apk add --no-cache libc6-compat git openssl
 WORKDIR /app
 
 # Invalida o cache para garantir que sempre baixe a última versão do master
-ARG CACHEBUST=20261218_v1
+ARG CACHEBUST=20261218_v2
 
 # Copia arquivos do contexto local se existirem
 COPY . .

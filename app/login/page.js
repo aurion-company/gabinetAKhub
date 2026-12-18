@@ -7,7 +7,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     const search = typeof window !== 'undefined' ? window.location.search : '';
-    router.replace('/acessar' + search);
+    router.replace('/painel' + search);
   }, [router]);
 
   return null;

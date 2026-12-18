@@ -112,8 +112,17 @@ export default function SiteInstitucional({ onLogin }) {
         return;
       }
 
-      if (onLogin) onLogin();
-      else router.push('/painel');
+      if (onLogin) {
+        onLogin();
+      } else {
+        const params = new URLSearchParams(window.location.search);
+        const redirectTarget = params.get('redirect');
+        const safeTarget =
+          redirectTarget && redirectTarget.startsWith('/') && !redirectTarget.startsWith('//')
+            ? redirectTarget
+            : '/painel';
+        window.location.href = safeTarget;
+      }
     } catch (err) {
       setError(err.message || 'Erro ao conectar com o servidor.');
     } finally {

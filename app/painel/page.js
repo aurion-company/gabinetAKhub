@@ -98,7 +98,8 @@ export default function DashboardPage() {
       try {
         const res = await fetch('/api/auth/me');
         if (!res.ok) {
-          window.location.href = '/acessar?error=auth_required';
+          await fetch('/api/auth', { method: 'DELETE' }).catch(() => {});
+          window.location.href = '/painel';
           return;
         }
         const data = await res.json().catch(() => ({}));
@@ -116,7 +117,7 @@ export default function DashboardPage() {
       } catch (e) {
         const hasSession = typeof document !== 'undefined' && document.cookie.includes('gp360_session');
         if (!hasSession && process.env.NODE_ENV === 'production') {
-          window.location.href = '/acessar?error=auth_required';
+          window.location.href = '/painel';
           return;
         }
         setIsAuthVerified(true);
@@ -133,7 +134,7 @@ export default function DashboardPage() {
     }
     if (typeof window !== 'undefined') {
       localStorage.removeItem('GabinetAK_active_page');
-      window.location.href = '/acessar';
+      window.location.href = '/painel';
     }
   };
 

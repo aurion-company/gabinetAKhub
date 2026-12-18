@@ -81,7 +81,7 @@ export default function PortalFooter() {
           <Link href="/lgpd">Conformidade LGPD</Link>
           <Link href="/politica-de-privacidade">Privacidade</Link>
           <Link href="/termos-de-uso">Termos de Uso</Link>
-          <Link href="/acessar">Acesso Gabinete</Link>
+          <Link href="/painel">Acesso Gabinete</Link>
         </div>
       </motion.div>
     </footer>
