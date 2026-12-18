@@ -825,7 +825,7 @@ export default function GestorConteudoPortal() {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 6, borderTop: '1px solid #F1F5F9' }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.72rem', fontWeight: 700, color: '#0052CC', background: 'rgba(0,82,204,0.08)', padding: '4px 10px', borderRadius: 999 }}>
-                    <Sparkles size={12} /> Entender em 30 segundos (IA)
+                    <Sparkles size={12} /> Entender em 30 segundos
                   </span>
                   <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#475569' }}>
                     Ficha no PLE/CLDF ↗

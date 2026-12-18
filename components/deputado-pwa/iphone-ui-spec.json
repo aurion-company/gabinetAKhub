@@ -1,0 +1,206 @@
+{
+  "meta": {
+    "name": "André AK Executive iPhone PWA UI Specification",
+    "reference": "Nina Skrbic Radial Destination & Stacked Card iPhone UI",
+    "version": "2.0.0"
+  },
+  "deviceFrame": {
+    "desktopSimulatorMinWidth": 480,
+    "screenWidth": 393,
+    "screenHeight": 852,
+    "bezelPadding": 11,
+    "outerRadius": 58,
+    "screenRadius": 47,
+    "dynamicIsland": {
+      "width": 122,
+      "height": 35,
+      "top": 11,
+      "radius": 999
+    },
+    "statusBar": {
+      "height": 52,
+      "paddingX": 28,
+      "defaultTime": "9:41"
+    },
+    "homeIndicator": {
+      "width": 134,
+      "height": 5,
+      "bottom": 8,
+      "color": "rgba(255, 255, 255, 0.34)"
+    }
+  },
+  "theme": {
+    "fontFamily": "var(--font-roboto), 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif",
+    "studioBackdrop": "radial-gradient(circle at 50% 25%, #0D226B 0%, #040A24 58%, #020513 100%)",
+    "screenGradient": "linear-gradient(165deg, #040B2B 0%, #081852 46%, #13318C 100%)",
+    "textPrimary": "#FFFFFF",
+    "textSecondary": "rgba(255, 255, 255, 0.68)",
+    "textMuted": "rgba(255, 255, 255, 0.45)",
+    "accentGold": "#FFD600",
+    "cardSurface": "#FFFFFF",
+    "cardTitleColor": "#0A1E46",
+    "cardBodyColor": "#64748B",
+    "cardPricePillBg": "#ECEFF5",
+    "cardPricePillText": "#0A1E46",
+    "glassSurface": "rgba(255, 255, 255, 0.10)",
+    "glassBorder": "rgba(255, 255, 255, 0.15)",
+    "emeraldPillBg": "rgba(16, 122, 87, 0.38)",
+    "emeraldPillBorder": "rgba(52, 211, 153, 0.30)",
+    "emeraldPillText": "#D1FAE5"
+  },
+  "screen1_radialSelector": {
+    "header": {
+      "eyebrow": "Gabinete AK • CLDF",
+      "titleLine1": "Escolha seu",
+      "titleLine2": "painel",
+      "eyebrowSize": "0.78rem",
+      "titleSize": "1.95rem"
+    },
+    "wheel": {
+      "centerX": -16,
+      "arcRadius": 112,
+      "labelRadius": 134,
+      "angleStepDeg": 20.5,
+      "visibleOffsets": [-4, -3, -2, -1, 0, 1, 2, 3, 4],
+      "dragPixelsPerStep": 52,
+      "activeFontSize": "2.45rem",
+      "inactiveFontSizes": ["2.45rem", "1.34rem", "1.18rem", "1.05rem", "0.94rem"],
+      "opacityFalloff": [1, 0.62, 0.36, 0.18, 0.07],
+      "defaultIndex": 3
+    },
+    "scrollbar": {
+      "right": 22,
+      "topPercent": 13,
+      "bottomPercent": 13,
+      "trackWidth": 4,
+      "trackColor": "rgba(255, 255, 255, 0.13)",
+      "thumbWidth": 22,
+      "thumbHeight": 64,
+      "thumbBg": "#FFFFFF",
+      "thumbIconColor": "#050E36"
+    },
+    "dock": {
+      "buttonSize": 54,
+      "profileMaxWidth": 176
+    },
+    "items": [
+      {
+        "index": 0,
+        "id": "PLENARIO",
+        "wheelLabel": "Plenário",
+        "activeLabel": "PLENÁRIO",
+        "targetSection": "COCKPIT",
+        "initialFilter": "PLENARIO",
+        "subtitle": "Sessão CLDF, quórum e votos do AK"
+      },
+      {
+        "index": 1,
+        "id": "DEMANDAS_APR",
+        "wheelLabel": "Demandas",
+        "activeLabel": "DEMANDAS",
+        "targetSection": "APROVACAO",
+        "initialFilter": "Demandas",
+        "subtitle": "Demandas prioritárias para despacho"
+      },
+      {
+        "index": 2,
+        "id": "RADAR_DF",
+        "wheelLabel": "Radar DF",
+        "activeLabel": "RADAR DF",
+        "targetSection": "RADAR_DF",
+        "initialFilter": "Notícias",
+        "subtitle": "Notícias matinais e vídeos virais 24h"
+      },
+      {
+        "index": 3,
+        "id": "COCKPIT",
+        "wheelLabel": "Cockpit",
+        "activeLabel": "COCKPIT",
+        "targetSection": "COCKPIT",
+        "initialFilter": "ALL",
+        "subtitle": "Resumo do dia e bases prioritárias"
+      },
+      {
+        "index": 4,
+        "id": "APROVACAO",
+        "wheelLabel": "Aprovação",
+        "activeLabel": "APROVAÇÃO",
+        "targetSection": "APROVACAO",
+        "initialFilter": "Todos",
+        "subtitle": "Demandas, Ofícios, Emendas e Assinador"
+      },
+      {
+        "index": 5,
+        "id": "AGENDA",
+        "wheelLabel": "Agenda",
+        "activeLabel": "AGENDA",
+        "targetSection": "AGENDA",
+        "initialFilter": "ALL",
+        "subtitle": "Compromissos do AK e sessões CLDF"
+      },
+      {
+        "index": 6,
+        "id": "OFICIOS_EMENDAS",
+        "wheelLabel": "Ofícios",
+        "activeLabel": "OFÍCIOS",
+        "targetSection": "APROVACAO",
+        "initialFilter": "Ofícios",
+        "subtitle": "Ofícios e emendas parlamentares"
+      },
+      {
+        "index": 7,
+        "id": "ASSINADOR",
+        "wheelLabel": "Assinador",
+        "activeLabel": "ASSINADOR",
+        "targetSection": "APROVACAO",
+        "initialFilter": "Assinador Digital",
+        "subtitle": "Assinatura digital rápida em 1 toque"
+      }
+    ]
+  },
+  "screen2_cardStack": {
+    "headerSubtitle": "Seu Painel Executivo",
+    "titleFontSize": "2.48rem",
+    "deckHeight": 392,
+    "swipeThresholdPx": 52,
+    "backCard2": {
+      "translateY": -28,
+      "scale": 0.85,
+      "rotateDeg": -3.2,
+      "background": "rgba(255, 255, 255, 0.16)",
+      "borderRadius": 28
+    },
+    "backCard1": {
+      "translateY": -14,
+      "scale": 0.925,
+      "rotateDeg": 1.5,
+      "background": "rgba(255, 255, 255, 0.34)",
+      "borderRadius": 28
+    },
+    "frontCard": {
+      "borderRadius": 30,
+      "padding": 9,
+      "heroHeight": 208,
+      "heroRadius": 23
+    },
+    "bottomBar": {
+      "height": 52,
+      "innerIconCircle": 38
+    }
+  },
+  "animations": {
+    "easeOutExpo": [0.22, 1, 0.36, 1],
+    "staggerChildren": 0.055,
+    "fadeInDuration": 0.48,
+    "wheelSpring": {
+      "stiffness": 340,
+      "damping": 32,
+      "mass": 0.75
+    },
+    "cardSpring": {
+      "stiffness": 360,
+      "damping": 28,
+      "mass": 0.8
+    }
+  }
+}

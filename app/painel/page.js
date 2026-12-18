@@ -43,6 +43,12 @@ const AutomacaoN8N = dynamic(() => import('../../components/modules/AutomacaoN8N
 const ConstrutorFluxos = dynamic(() => import('../../components/modules/ConstrutorFluxos'), { ssr: false });
 const GestorConteudoPortal = dynamic(() => import('../../components/modules/GestorConteudoPortal'), { ssr: false });
 const AdminChatIAPortal = dynamic(() => import('../../components/modules/AdminChatIAPortal'), { ssr: false });
+const DeputadoCockpit = dynamic(() => import('../../components/modules/DeputadoCockpit'), { ssr: false });
+const RadarDfRas = dynamic(() => import('../../components/modules/RadarDfRas'), { ssr: false });
+const PlenarioConfigAdmin = dynamic(() => import('../../components/modules/PlenarioConfigAdmin'), { ssr: false });
+import CrmSidebarGlass from '../../components/crm/CrmSidebarGlass';
+import CrmTopbarGlass from '../../components/crm/CrmTopbarGlass';
+import CrmHomeOverview from '../../components/crm/CrmHomeOverview';
 
 import { 
   Menu, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Home, Users, ClipboardList, Kanban, Inbox, CalendarDays, CheckSquare, FileText,
@@ -96,7 +102,16 @@ export default function DashboardPage() {
           return;
         }
         const data = await res.json().catch(() => ({}));
-        if (data?.user) setCurrentUser(data.user);
+        if (data?.user) {
+          setCurrentUser(data.user);
+          if (
+            String(data.user.role || '').toUpperCase() === 'DEPUTADO' &&
+            typeof window !== 'undefined' &&
+            !new URLSearchParams(window.location.search).get('page')
+          ) {
+            setActivePage('deputado_cockpit');
+          }
+        }
         setIsAuthVerified(true);
       } catch (e) {
         const hasSession = typeof document !== 'undefined' && document.cookie.includes('gp360_session');
@@ -294,13 +309,13 @@ export default function DashboardPage() {
   const heroBannerRef = useRef(null);
   const statsGridRef = useRef(null);
 
-  // Animação GSAP na mudança de página
+  // Animação GSAP na mudança de página (clearProps evita prender modais position:fixed)
   useEffect(() => {
     if (pageContainerRef.current) {
       gsap.fromTo(
         pageContainerRef.current,
         { opacity: 0, y: 15 },
-        { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }
+        { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out', clearProps: 'transform' }
       );
     }
   }, [activePage]);
@@ -470,6 +485,9 @@ export default function DashboardPage() {
         { id: 'preferencias', label: 'Módulos & Preferências', minPlan: 'basic', icon: <Settings size={18} /> },
         { id: 'master_admin', label: 'Painel Master Admin', minPlan: 'basic', icon: <Crown size={18} /> },
         { id: 'chat_ia_portal', label: 'Chat IA do Portal', minPlan: 'basic', allowedRoles: ['MASTER', 'POLITICO'], icon: <Sparkles size={18} /> },
+        { id: 'plenario_admin', label: 'Plenário ao Vivo & RAs', minPlan: 'basic', masterOnly: true, icon: <Landmark size={18} /> },
+        { id: 'deputado_cockpit', label: 'Cockpit do Deputado', minPlan: 'basic', allowedRoles: ['MASTER', 'DEPUTADO', 'POLITICO'], icon: <Crown size={18} /> },
+        { id: 'radar_df', label: 'Radar DF & RAs (24h)', minPlan: 'basic', icon: <Rss size={18} /> },
         { id: 'gestor_portal', label: 'Gestor do Portal (CMS)', minPlan: 'basic', icon: <LayoutTemplate size={18} /> },
         { id: 'construtor_fluxos', label: 'Construtor de Fluxos', minPlan: 'basic', masterOnly: true, icon: <Network size={18} /> },
         { id: 'ajustes_usuarios', label: 'Usuários', minPlan: 'basic', icon: <UserCog size={18} /> },
@@ -722,388 +740,51 @@ export default function DashboardPage() {
 
   if (!isAuthVerified) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', background: '#0b141a', color: '#fff', fontFamily: '"Inter", sans-serif', gap: '1rem' }}>
-        <div style={{ width: '40px', height: '40px', border: '3px solid rgba(14, 165, 233, 0.2)', borderTopColor: '#0ea5e9', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
-        <span style={{ fontSize: '0.9rem', color: '#94a3b8' }}>Verificando credenciais de acesso ao Gabinete...</span>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', background: '#F5F7FA', color: '#0A224E', fontFamily: '"Inter", sans-serif', gap: '1rem' }}>
+        <div style={{ width: '40px', height: '40px', border: '3px solid rgba(0, 82, 204, 0.16)', borderTopColor: '#0052CC', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
+        <span style={{ fontSize: '0.9rem', color: '#475569', fontWeight: 600 }}>Verificando credenciais de acesso ao Gabinete AK...</span>
       </div>
     );
   }
 
   return (
-    <div style={{ display: 'flex', width: '100%', minHeight: '100vh', background: 'var(--bg-base)', color: 'var(--text-primary)' }}>
-      
-      {/* SIDEBAR RETRÁTIL COM MARCA VETORIAL GabinetAK */}
-      <aside className={`sidebar ${sidebarCollapsed ? 'collapsed' : ''} ${isMobileOpen ? 'mobile-open' : ''}`}>
-        
-        {/* BRANDING HEADER */}
-        <div className="sidebar-header">
-          <a href="#" className="logo" onClick={(e) => { e.preventDefault(); setActivePage('home'); }} style={{ display: 'flex', alignItems: 'center', height: '44px', overflow: 'hidden' }}>
-            <img 
-              src={sidebarCollapsed ? "/logo/icon.svg" : "/logo/horizontal.svg"} 
-              alt="GabinetAK HUB" 
-              width={sidebarCollapsed ? "32" : "160"}
-              height="40"
-              style={{ height: '40px', width: 'auto', maxWidth: sidebarCollapsed ? '32px' : '170px', objectFit: 'contain', display: 'block' }}
-              className="logo-svg"
-            />
-          </a>
-          <button className="sidebar-toggle" onClick={() => { if(window.innerWidth <= 768) { setIsMobileOpen(!isMobileOpen); } else { setSidebarCollapsed(!sidebarCollapsed); } }}>
-            {sidebarCollapsed ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
-          </button>
-        </div>
-
-
-
-        {/* SIDEBAR SEARCH FILTER */}
-        {!sidebarCollapsed && (
-          <div className="sidebar-search-container">
-            <div className="sidebar-search">
-              <Search size={16} />
-              <input 
-                type="text" 
-                placeholder="Buscar no menu..." 
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* LISTA DE CATEGORIAS E MÓDULOS */}
-        <nav className="sidebar-nav">
-          <style dangerouslySetInnerHTML={{__html: `
-            .sidebar-category-header {
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-              background: rgba(255, 255, 255, 0.03);
-              border: 1px solid rgba(255, 255, 255, 0.07);
-              border-radius: 8px;
-              padding: 0.5rem 0.75rem;
-              margin: 0.35rem 0.65rem 0.25rem 0.65rem;
-              cursor: pointer;
-              user-select: none;
-              transition: all 0.2s ease;
-            }
-            .sidebar-category-header:hover {
-              background: rgba(255, 255, 255, 0.06);
-              border-color: rgba(255, 255, 255, 0.12);
-            }
-            .sidebar-category-title {
-              font-size: 0.72rem;
-              font-weight: 700;
-              text-transform: uppercase;
-              letter-spacing: 0.06em;
-              color: #cbd5e1;
-              display: flex;
-              align-items: center;
-              gap: 0.4rem;
-            }
-            .sidebar-category-chevron {
-              color: #64748b;
-              display: flex;
-              align-items: center;
-              transition: transform 0.2s ease;
-            }
-            .sidebar-tree-container {
-              margin-left: 1.25rem;
-              margin-right: 0.65rem;
-              padding-left: 0.65rem;
-              padding-top: 0.25rem;
-              padding-bottom: 0.25rem;
-              border-left: 1px solid rgba(255, 255, 255, 0.12);
-              display: flex;
-              flex-direction: column;
-              gap: 4px;
-            }
-            .sidebar-tree-item {
-              display: flex;
-              align-items: center;
-              gap: 0.65rem;
-              padding: 0.52rem 0.75rem;
-              border-radius: 8px;
-              text-decoration: none;
-              cursor: pointer;
-              transition: all 0.15s ease;
-              font-size: 0.85rem;
-              font-weight: 500;
-              color: #94a3b8;
-              background: transparent;
-              border: 1px solid transparent;
-              position: relative;
-            }
-            .sidebar-tree-item:hover {
-              background: rgba(255, 255, 255, 0.04);
-              color: #f1f5f9;
-              border-color: rgba(255, 255, 255, 0.06);
-            }
-            .sidebar-tree-item.active {
-              background: rgba(217, 119, 6, 0.13) !important;
-              border: 1px solid rgba(245, 158, 11, 0.35) !important;
-              color: #fbbf24 !important;
-              font-weight: 600 !important;
-              box-shadow: 0 2px 8px rgba(245, 158, 11, 0.08);
-            }
-            .sidebar-tree-item.active svg {
-              color: #fbbf24 !important;
-            }
-            .sidebar-badge {
-              background: #1e2433;
-              border: 1px solid rgba(255, 255, 255, 0.12);
-              color: #f8fafc;
-              font-size: 0.7rem;
-              font-weight: 700;
-              padding: 0.1rem 0.5rem;
-              border-radius: 99px;
-              margin-left: auto;
-            }
-            .sidebar-tree-item.active .sidebar-badge {
-              background: rgba(245, 158, 11, 0.2);
-              border-color: rgba(245, 158, 11, 0.4);
-              color: #fbbf24;
-            }
-            .nav-item-container:hover .pin-btn { opacity: 1 !important; }
-            .nav-item-container .pin-btn.is-pinned { opacity: 1 !important; }
-          `}} />
-          {(() => {
-            const allItems = menuCategories.flatMap(c => c.items);
-            const pinnedCategory = pinnedItems.length > 0 ? {
-              category: 'Fixados',
-              isPinnedGroup: true,
-              items: pinnedItems.map(id => allItems.find(i => i.id === id)).filter(Boolean)
-            } : null;
-            const categoriesToRender = pinnedCategory ? [pinnedCategory, ...menuCategories] : menuCategories;
-
-            return categoriesToRender.map((cat, idx) => {
-              const filteredItems = cat.items.filter(item => 
-                (!item.masterOnly || currentUser?.role === 'MASTER') &&
-                (!item.allowedRoles || item.allowedRoles.includes(currentUser?.role)) &&
-                item.label.toLowerCase().includes(searchTerm)
-              );
-              if (filteredItems.length === 0) return null;
-
-              const isSearching = searchTerm.trim().length > 0;
-              const isCollapsed = !isSearching && Boolean(collapsedCategories[cat.category]);
-
-              return (
-                <div key={idx + (cat.isPinnedGroup ? '-pin' : '')} className="nav-group" style={{ padding: '0.15rem 0' }}>
-                  {!sidebarCollapsed && (
-                    <div 
-                      className="sidebar-category-header"
-                      onClick={() => toggleCategory(cat.category)}
-                      style={cat.isPinnedGroup ? { borderColor: 'rgba(245, 158, 11, 0.35)', background: 'rgba(245, 158, 11, 0.05)' } : {}}
-                      title="Clique para expandir/recolher"
-                    >
-                      <div className="sidebar-category-title" style={cat.isPinnedGroup ? { color: '#fbbf24' } : {}}>
-                        {cat.isPinnedGroup && <Pin size={12} style={{ display: 'inline', marginRight: '4px' }} />}
-                        <span>{cat.category}</span>
-                      </div>
-                      <div className="sidebar-category-chevron">
-                        {isCollapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
-                      </div>
-                    </div>
-                  )}
-                  {(!isCollapsed || sidebarCollapsed) && (
-                    <div className={sidebarCollapsed ? "nav-collapsed-items" : "sidebar-tree-container"}>
-                      {filteredItems.map((mod) => {
-                        const isLockedByPlan = (planLevels[userPlan] || 1) < (planLevels[mod.minPlan] || 1);
-                        const isLocked = disabledModules.includes(mod.id) || isLockedByPlan;
-                        const isActive = activePage === mod.id;
-                        const isPinned = pinnedItems.includes(mod.id);
-
-                        return (
-                          <div 
-                            className="nav-item-container" 
-                            key={mod.id + (cat.isPinnedGroup ? '-pinned' : '')} 
-                            style={{ position: 'relative', display: 'flex', alignItems: 'center', width: '100%' }}
-                          >
-                            <div
-                              className={`sidebar-tree-item ${isActive ? 'active' : ''} ${isLocked ? 'locked' : ''}`}
-                              onClick={() => handleNavClick(mod)}
-                              title={sidebarCollapsed ? mod.label : undefined}
-                              style={{ 
-                                flex: 1, 
-                                ...(sidebarCollapsed ? { justifyContent: 'center', padding: '0.65rem' } : {}) 
-                              }}
-                            >
-                              <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                                {mod.icon}
-                              </span>
-                              {!sidebarCollapsed && (
-                                <span className="nav-label" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                  {mod.label}
-                                </span>
-                              )}
-                              {!sidebarCollapsed && mod.badge && (
-                                <span className="sidebar-badge">{mod.badge}</span>
-                              )}
-                              {!sidebarCollapsed && isLocked && (
-                                <span style={{ marginLeft: 'auto', fontSize: '0.75rem' }}>🔒</span>
-                              )}
-                            </div>
-                            {!sidebarCollapsed && !isLocked && (
-                              <button 
-                                className={`pin-btn ${isPinned ? 'is-pinned' : ''}`}
-                                onClick={(e) => togglePin(e, mod.id)}
-                                title={isPinned ? "Desafixar" : "Fixar no topo"}
-                                style={{
-                                  position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)',
-                                  background: 'transparent', border: 'none',
-                                  color: isPinned ? '#fbbf24' : 'var(--text-muted)',
-                                  cursor: 'pointer', opacity: isPinned ? 1 : 0, transition: 'opacity 0.2s',
-                                  display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '4px'
-                                }}
-                              >
-                                <Pin size={13} fill={isPinned ? '#fbbf24' : 'none'} />
-                              </button>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              );
-            });
-          })()}</nav>
-      </aside>
+    <div className="ak-crm-shell">
+      {/* SIDEBAR FLUTUANTE APPLE LIQUID GLASS (ID AK) */}
+      <CrmSidebarGlass
+        activePage={activePage}
+        sidebarCollapsed={sidebarCollapsed}
+        setSidebarCollapsed={setSidebarCollapsed}
+        isMobileOpen={isMobileOpen}
+        setIsMobileOpen={setIsMobileOpen}
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        menuCategories={menuCategories}
+        collapsedCategories={collapsedCategories}
+        toggleCategory={toggleCategory}
+        currentUser={currentUser}
+        onSelectPage={(mod) => {
+          handleNavClick(mod);
+          setIsMobileOpen(false);
+        }}
+        onLogout={handleLogout}
+      />
 
       {/* ÁREA PRINCIPAL DA APLICAÇÃO */}
       <div className={`main-wrapper ${sidebarCollapsed ? 'expanded' : ''}`}>
-        
-        {/* TOPBAR HEADER STICKY */}
-        <header className="topbar">
-          <div className="topbar-left">
-            <button className="mobile-menu-toggle" onClick={() => setIsMobileOpen(!isMobileOpen)}><Menu size={24} /></button>
-            <div className="topbar-context">
-              GabinetAK HUB / <strong style={{ color: 'var(--text-primary)' }}>
-                {menuCategories.flatMap(c => c.items).find(i => i.id === activePage)?.label || 'Visão Geral'}
-              </strong>
-            </div>
-          </div>
-
-          {/* LOGO MOBILE CENTRALIZADA */}
-          <div className="mobile-topbar-logo">
-            <img src="/logo/horizontal.svg" alt="GabinetAK HUB" style={{ height: '36px' }} />
-          </div>
-
-          <div className="topbar-right">
-            {/* NOTIFICAÇÃO BELL WITH BADGE & PANEL */}
-            <button className="topbar-btn" onClick={() => setIsNotifOpen(!isNotifOpen)} title="Notificações" style={{ background: "transparent", border: "none", color: "var(--text-secondary)", cursor: "pointer", position: "relative" }}>
-              <Bell size={24} />
-              <span className="notif-badge">3</span>
-            </button>
-
-            {/* PANEL DE NOTIFICAÇÕES */}
-            <div className={`notif-panel ${isNotifOpen ? 'open' : ''}`}>
-              <div className="notif-panel-header">
-                <h3>🔔 Notificações <span className="notif-count">3 novas</span></h3>
-                <div className="notif-actions">
-                  <button onClick={() => { setActivePage('notificacoes'); setIsNotifOpen(false); }} style={{ background: 'transparent', border: '1px solid var(--accent)', color: 'var(--accent)', borderRadius: '6px', padding: '0.2rem 0.5rem', cursor: 'pointer', fontSize: '0.75rem' }}>Ver Todas</button>
-                  <button onClick={() => setIsNotifOpen(false)}>Fechar</button>
-                </div>
-              </div>
-              <div className="notif-list">
-                <div className="notif-item unread">
-                  <div className="notif-item-dot"></div>
-                  <div className="notif-item-content">
-                    <div className="notif-title">⚡ Novo Lead via WhatsApp</div>
-                    <div className="notif-meta">Marcos Silva solicitou protocolo no bairro Centro.</div>
-                    <div className="notif-time">Há 5 minutos</div>
-                  </div>
-                </div>
-                <div className="notif-item unread">
-                  <div className="notif-item-dot"></div>
-                  <div className="notif-item-content">
-                    <div className="notif-title">🎯 Disparo CAPI Concluído</div>
-                    <div className="notif-meta">Evento Lead enviado com sucesso para Meta Ads.</div>
-                    <div className="notif-time">Há 22 minutos</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* USER PROFILE DROPDOWN */}
-            <div className="user-menu-container" style={{ position: 'relative' }}>
-              <div className="user-menu" onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}>
-                <div className="user-avatar">EG</div>
-                <div className="user-greeting mobile-hide">
-                  Olá, <strong>SuperAdmin Master</strong>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--accent)' }}>SaaS Superuser</div>
-                </div>
-              </div>
-
-              {/* DROPDOWN DE CONTA E CONFIGURAÇÕES */}
-              {isUserMenuOpen && (
-                <div className="user-dropdown-panel liquid-glass" style={{
-                  position: 'absolute', top: '120%', right: '0', width: '300px', 
-                  background: 'rgba(5, 10, 30, 0.95)', backdropFilter: 'blur(16px)', border: '1px solid var(--border)',
-                  borderRadius: '12px', padding: '1rem', zIndex: 9999, boxShadow: '0 10px 40px rgba(0,0,0,0.7)'
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', paddingBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                    <div className="user-avatar" style={{ width: 45, height: 45, fontSize: '1rem' }}>AU</div>
-                    <div>
-                      <div style={{ fontWeight: '700', fontSize: '0.95rem' }}>Aurion Master</div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>aurioncompany@gmail.com</div>
-                      <div style={{ marginTop: '0.3rem' }}><span className="pricing-badge">{userPlan.toUpperCase()} PLAN</span></div>
-                    </div>
-                  </div>
-
-                  <div style={{ padding: '1rem 0', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                    <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700', marginBottom: '0.5rem' }}>Uso da Conta</div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: '0.3rem' }}>
-                      <span>Cadastros Eleitores</span>
-                      <strong style={{ color: 'var(--text-primary)' }}>4.850 / {userPlan === 'basic' ? '5.000' : userPlan === 'pro' ? '25.000' : 'Ilimitado'}</strong>
-                    </div>
-                    <div style={{ width: '100%', height: '6px', background: 'rgba(0,0,0,0.3)', borderRadius: '10px', overflow: 'hidden' }}>
-                      <div style={{ width: userPlan === 'basic' ? '97%' : userPlan === 'pro' ? '19%' : '5%', height: '100%', background: 'var(--accent)', transition: 'width 0.5s ease' }}></div>
-                    </div>
-                  </div>
-
-                  <div style={{ padding: '1rem 0', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                    <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700', marginBottom: '0.5rem' }}>Cor do Tema</div>
-                    <div style={{ display: 'flex', gap: '0.5rem' }}>
-                      {themeOptions.map((theme) => (
-                        <div 
-                          key={theme.key}
-                          onClick={() => handleThemeChange(theme.key, theme.color, theme.glow)}
-                          style={{
-                            width: '24px', height: '24px', borderRadius: '50%', background: theme.color,
-                            cursor: 'pointer', border: currentTheme === theme.key ? '2px solid #fff' : '2px solid transparent',
-                            boxShadow: currentTheme === theme.key ? `0 0 10px ${theme.glow}` : 'none',
-                            transition: 'all 0.2s'
-                          }}
-                          title={theme.name}
-                        />
-                      ))}
-                    </div>
-                  </div>
-
-                  <div style={{ paddingTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
-                    <a href="/" style={{ textAlign: 'left', background: 'rgba(56, 189, 248, 0.12)', border: '1px solid rgba(56, 189, 248, 0.3)', color: '#38bdf8', padding: '0.5rem', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'bold', textDecoration: 'none' }}>
-                      <Home size={16} /> Ver Portal do Cidadão (Site)
-                    </a>
-                    <button style={{ textAlign: 'left', background: 'transparent', border: 'none', color: 'var(--text-primary)', padding: '0.5rem', cursor: 'pointer', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '0.5rem' }} onClick={() => { setActivePage('meu_perfil'); setIsUserMenuOpen(false); }}>
-                      <User size={16} /> Meu Perfil
-                    </button>
-                    <button style={{ textAlign: 'left', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', color: '#ef4444', padding: '0.5rem', cursor: 'pointer', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'bold' }} onClick={() => { setActivePage('master_admin'); setIsUserMenuOpen(false); }}>
-                      <ShieldCheck size={16} /> Master Admin
-                    </button>
-                    <button style={{ textAlign: 'left', background: 'transparent', border: 'none', color: 'var(--text-primary)', padding: '0.5rem', cursor: 'pointer', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '0.5rem' }} onClick={() => { setActivePage('preferencias'); setIsUserMenuOpen(false); }}>
-                      <Crown size={16} /> Meu Plano e Faturas
-                    </button>
-                    <button style={{ textAlign: 'left', background: 'transparent', border: 'none', color: 'var(--text-primary)', padding: '0.5rem', cursor: 'pointer', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '0.5rem' }} onClick={() => { setActivePage('ajustes_config'); setIsUserMenuOpen(false); }}>
-                      <Settings size={16} /> Configurações do Gabinete
-                    </button>
-                    <button style={{ textAlign: 'left', background: 'transparent', border: 'none', color: '#ef4444', padding: '0.5rem', cursor: 'pointer', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '0.5rem' }} onClick={() => { handleLogout(); setIsUserMenuOpen(false); }}>
-                      <LogOut size={16} /> Sair
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </header>
+        {/* TOPBAR MINIMALISTA EM PÍLULAS (REF 2) */}
+        <CrmTopbarGlass
+          activePage={activePage}
+          setActivePage={setActivePage}
+          isMobileOpen={isMobileOpen}
+          setIsMobileOpen={setIsMobileOpen}
+          isNotifOpen={isNotifOpen}
+          setIsNotifOpen={setIsNotifOpen}
+          isUserMenuOpen={isUserMenuOpen}
+          setIsUserMenuOpen={setIsUserMenuOpen}
+          currentUser={currentUser}
+          onLogout={handleLogout}
+          onOpenSearch={(q) => setSearchTerm(String(q || '').toLowerCase())}
+        />
 
         {/* CONTAINER DA PÁGINA ATIVA */}
         <main className="page-content" ref={pageContainerRef}>
@@ -1139,150 +820,12 @@ export default function DashboardPage() {
             return null;
           })()}
 
-          {/* HOME / DASHBOARD OVERVIEW */}
+          {/* HOME / DASHBOARD OVERVIEW (APPLE GLASS + PIPELINES CLEAN) */}
           {activePage === 'home' && (
-            <div className="home-grid">
-              
-              <div className="home-main">
-                {/* HERO BANNER DINÂMICO */}
-                <div className="hero-banner" ref={heroBannerRef}>
-                  <div className="hero-content">
-                    <div className="hero-date" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}><Sparkles size={14} /> {currentDateFormatted}</div>
-                    <h1 className="hero-title">
-                      Bem-vindo ao GabinetAK HUB
-                    </h1>
-                    <p className="hero-subtitle">
-                      Plataforma de inteligência eleitoral, gestão de demandas comunitárias e disparos WhatsApp em tempo real.
-                    </p>
-                  </div>
-                </div>
-
-                {/* HEAD DO DASHBOARD CARDS */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1rem' }}>
-                  <h3 style={{ fontSize: '1.2rem', margin: 0 }}>Visão Geral</h3>
-                  <button 
-                    className="btn-secondary" 
-                    onClick={() => setIsEditDashboardOpen(true)}
-                    style={{ fontSize: '0.85rem', padding: '0.4rem 0.8rem', display: 'flex', alignItems: 'center', gap: '0.4rem', background: 'var(--bg-elevated)', border: '1px solid var(--border)', color: 'var(--text-primary)', borderRadius: 'var(--radius-sm)', cursor: 'pointer' }}
-                  >
-                    <Settings size={14} /> Personalizar Painel
-                  </button>
-                </div>
-
-                {/* STATS GRID ANIMADO GSAP */}
-                <div className="stats-grid" ref={statsGridRef}>
-                  {allDashboardCards.filter(c => activeCards.includes(c.id)).map(card => (
-                    <div key={card.id} className="stat-card liquid-glass">
-                      <span className="stat-label">{card.title}</span>
-                      <span className="stat-value">{card.value}</span>
-                      <span style={{ fontSize: '0.75rem', color: card.subColor }}>{card.sub}</span>
-                    </div>
-                  ))}
-                  {activeCards.length === 0 && (
-                    <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)', gridColumn: '1 / -1', background: 'rgba(255,255,255,0.02)', borderRadius: 'var(--radius)' }}>
-                      Nenhum relatório ativo. Clique em "Personalizar Painel" para exibir os cards.
-                    </div>
-                  )}
-                </div>
-
-                {/* ATALHOS RÁPIDOS */}
-                <div className="section-card liquid-glass">
-                  <div className="section-card-header">
-                    <h3 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Zap size={18} color="var(--accent)" /> Acesso Rápido a Módulos Chave</h3>
-                  </div>
-                  <div className="quick-access-grid">
-                    <div className="qa-item" onClick={() => setActivePage('master_admin')}>
-                      <div className="qa-icon"><Crown size={24} /></div>
-                      <span>Master Admin</span>
-                    </div>
-                    <div className="qa-item" onClick={() => setActivePage('cadastros')}>
-                      <div className="qa-icon"><Users size={24} /></div>
-                      <span>Cadastros</span>
-                    </div>
-                    <div className="qa-item" onClick={() => setActivePage('demandas')}>
-                      <div className="qa-icon"><ClipboardList size={24} /></div>
-                      <span>Demandas</span>
-                    </div>
-                    <div className="qa-item" onClick={() => setActivePage('whatsapp')}>
-                      <div className="qa-icon"><MessageCircle size={24} /></div>
-                      <span>WhatsApp</span>
-                    </div>
-                    <div className="qa-item" onClick={() => setActivePage('meta')}>
-                      <div className="qa-icon"><Target size={24} /></div>
-                      <span>Meta Ads</span>
-                    </div>
-                    <div className="qa-item" onClick={() => setActivePage('ia')}>
-                      <div className="qa-icon"><Sparkles size={24} /></div>
-                      <span>IA Gemini</span>
-                    </div>
-                    <div className="qa-item" onClick={() => setActivePage('seguranca')}>
-                      <div className="qa-icon"><ShieldCheck size={24} /></div>
-                      <span>Segurança</span>
-                    </div>
-                  </div>
-                </div>
-
-              </div>
-
-              {/* SIDEBAR DIREITA DE WIDGETS */}
-              <div className="home-sidebar">
-                
-                {/* CALENDÁRIO WIDGET */}
-                <div className="calendar-card section-card liquid-glass">
-                  <div className="calendar-header">
-                    <span className="cal-title" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}><CalendarDays size={16} color="var(--accent)" /> Agosto 2026</span>
-                    <div style={{ display: 'flex', gap: '0.2rem' }}>
-                      <button className="cal-nav"><ChevronLeft size={14} /></button>
-                      <button className="cal-nav"><ChevronRight size={14} /></button>
-                    </div>
-                  </div>
-                  <div className="calendar-days">
-                    <div className="cal-day-name">D</div>
-                    <div className="cal-day-name">S</div>
-                    <div className="cal-day-name">T</div>
-                    <div className="cal-day-name">Q</div>
-                    <div className="cal-day-name">Q</div>
-                    <div className="cal-day-name">S</div>
-                    <div className="cal-day-name">S</div>
-                  </div>
-                  <div className="calendar-grid">
-                    {[...Array(31)].map((_, i) => (
-                      <div 
-                        key={i} 
-                        className={`cal-day ${i + 1 === 14 ? 'today' : ''}`}
-                      >
-                        {i + 1}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* ANIVERSARIANTES VIP */}
-                <div className="section-card liquid-glass">
-                  <div className="section-card-header">
-                    <h3 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Cake size={18} color="var(--accent)" /> Aniversariantes VIP da Semana</h3>
-                  </div>
-                  <div className="birthday-list">
-                    <div className="birthday-item">
-                      <div className="birthday-avatar">CR</div>
-                      <div>
-                        <div className="birthday-name">Cláudio Roberto (Liderança)</div>
-                        <div className="birthday-phone" style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}><Phone size={12} /> (11) 98877-1122 | Hoje</div>
-                      </div>
-                    </div>
-                    <div className="birthday-item">
-                      <div className="birthday-avatar">AM</div>
-                      <div>
-                        <div className="birthday-name">Ana Maria (Coordenadora)</div>
-                        <div className="birthday-phone" style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}><Phone size={12} /> (11) 97766-3344 | Amanhã</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-              </div>
-
-            </div>
+            <CrmHomeOverview
+              setActivePage={setActivePage}
+              onOpenCustomize={() => setIsEditDashboardOpen(true)}
+            />
           )}
 
           {/* GESTOR DE CONTEÚDO DO PORTAL PÚBLICO (CMS: EMENDAS, PROJETOS, NOTÍCIAS, FOTOS E TEXTOS) */}
@@ -1302,6 +845,17 @@ export default function DashboardPage() {
             />
           )}
           {['ajustes_usuarios', 'usuarios', 'ajustes_setores'].includes(activePage) && <GestaoUsuarios />}
+
+          {/* COCKPIT EXECUTIVO DO DEPUTADO */}
+          {['deputado_cockpit', 'plenario_ao_vivo'].includes(activePage) && (
+            <DeputadoCockpit setActivePage={setActivePage} currentUser={currentUser} />
+          )}
+
+          {/* RADAR DF & RAs (NOTÍCIAS DA MANHÃ + VÍDEOS 24H) */}
+          {activePage === 'radar_df' && <RadarDfRas />}
+
+          {/* ADMINISTRAÇÃO — PLENÁRIO AO VIVO & PRIORIDADE TERRITORIAL (RAs) */}
+          {activePage === 'plenario_admin' && <PlenarioConfigAdmin />}
 
           {/* KANBAN DINÂMICO & TAREFAS */}
           {['kanban', 'prod_tarefas'].includes(activePage) && <KanbanDinamico />}
@@ -1476,7 +1030,7 @@ export default function DashboardPage() {
                   { title: 'Trilha de Auditoria LGPD', meta: 'Acesso criptografado registrado com hash HMAC-256.', time: 'Há 1 hora', type: 'security' },
                   { title: 'Limite de Disparos Atingido', meta: 'O plano Basic alcançou 95% do limite de envios.', time: 'Ontem', type: 'warning' },
                 ].map((n, i) => (
-                  <div key={i} className="donation-item" style={{ borderLeft: `4px solid ${n.type === 'warning' ? 'var(--danger)' : n.type === 'security' ? '#a855f7' : n.type === 'success' ? 'var(--success)' : 'var(--accent)'}` }}>
+                  <div key={i} className="donation-item" style={{ borderLeft: `4px solid ${n.type === 'warning' ? 'var(--danger)' : n.type === 'security' ? '#0052CC' : n.type === 'success' ? 'var(--success)' : 'var(--accent)'}` }}>
                     <div style={{ flex: 1 }}>
                       <div className="donor-info-name">{n.title}</div>
                       <div className="donor-info-meta">{n.meta}</div>
@@ -1595,7 +1149,7 @@ export default function DashboardPage() {
           )}
 
           {/* FALLBACK PARA MDULOS EM CONSTRUÇÃO */}
-          {!['home', 'admin-master', 'master_admin', 'admin_master', 'chat_ia_portal', 'gestor_portal', 'construtor_fluxos', 'mkt_trafego', 'cadastros', 'demandas', 'kanban', 'forms', 'whatsapp', 'wa_oficial', 'wa_eleitoral', 'wa_campanha', 'wa_massa', 'wa_auto', 'sms_envio', 'ligacoes_auto', 'meta', 'ia', 'seguranca', 'preferencias', 'agenda_wa', 'doc_oficios', 'geomapeamento', 'email_envio', 'email_templates', 'rel_demandas', 'rel_cadastros', 'rel_ranking', 'ia_assistente', 'ia_mkt', 'ia_sentimento', 'ajustes_usuarios', 'usuarios', 'seg_acessos', 'logs_auditoria', 'ferr_assinador', 'ajustes_config', 'meu_perfil', 'conta_perfil', 'conta_faturas', 'faturas', 'conta_assinaturas', 'assinaturas', 'conta_minha_conta', 'conta_minhas_contas', 'ferr_links', 'ferr_qr', 'mkt_molduras', 'doc_etiquetas', 'doc_tipos', 'doc_recebidos', 'doc_lista', 'pag_candidato', 'atendimento', 'leads', 'crm_atendimento', 'crm_demandas', 'crm_suporte', 'crm_assuntos', 'leg_pl', 'leg_emendas', 'leg_verbas', 'leg_resultados', 'prod_tarefas', 'prod_assuntos', 'mkt_digital', 'mkt_fluxos', 'painel_arrecadacao', 'criador_doacao', 'pag_conversao', 'map_eleitor', 'notificacoes', 'dashboard'].includes(activePage) && (
+          {!['home', 'deputado_cockpit', 'plenario_ao_vivo', 'radar_df', 'plenario_admin', 'admin-master', 'master_admin', 'admin_master', 'chat_ia_portal', 'gestor_portal', 'construtor_fluxos', 'mkt_trafego', 'cadastros', 'demandas', 'kanban', 'forms', 'whatsapp', 'wa_oficial', 'wa_eleitoral', 'wa_campanha', 'wa_massa', 'wa_auto', 'sms_envio', 'ligacoes_auto', 'meta', 'ia', 'seguranca', 'preferencias', 'agenda_wa', 'doc_oficios', 'geomapeamento', 'email_envio', 'email_templates', 'rel_demandas', 'rel_cadastros', 'rel_ranking', 'ia_assistente', 'ia_mkt', 'ia_sentimento', 'ajustes_usuarios', 'usuarios', 'seg_acessos', 'logs_auditoria', 'ferr_assinador', 'ajustes_config', 'meu_perfil', 'conta_perfil', 'conta_faturas', 'faturas', 'conta_assinaturas', 'assinaturas', 'conta_minha_conta', 'conta_minhas_contas', 'ferr_links', 'ferr_qr', 'mkt_molduras', 'doc_etiquetas', 'doc_tipos', 'doc_recebidos', 'doc_lista', 'pag_candidato', 'atendimento', 'leads', 'crm_atendimento', 'crm_demandas', 'crm_suporte', 'crm_assuntos', 'leg_pl', 'leg_emendas', 'leg_verbas', 'leg_resultados', 'prod_tarefas', 'prod_assuntos', 'mkt_digital', 'mkt_fluxos', 'painel_arrecadacao', 'criador_doacao', 'pag_conversao', 'map_eleitor', 'notificacoes', 'dashboard'].includes(activePage) && (
             <div className="section-card liquid-glass" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '50vh', textAlign: 'center' }}>
               <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🚧</div>
               <h2 style={{ fontSize: '1.5rem', fontWeight: '700', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>Módulo em Construção</h2>

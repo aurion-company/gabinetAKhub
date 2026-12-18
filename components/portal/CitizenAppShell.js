@@ -4,6 +4,7 @@ import { useState } from 'react';
 import PortalHeader from './PortalHeader';
 import HeroBanner3D from './HeroBanner3D';
 import GeminiSearchBoxAK from './GeminiSearchBoxAK';
+import InstagramGallery from './InstagramGallery';
 import MorningNewsFeedAK from './MorningNewsFeedAK';
 import PortalFooter from './PortalFooter';
 import NewDemandModal from './modals/NewDemandModal';
@@ -49,7 +50,10 @@ export default function CitizenAppShell() {
         {/* Bloco 2: Barra de Pesquisa e Fala de IA (Estilo Google Gemini + 9 Sugestões) */}
         <GeminiSearchBoxAK />
 
-        {/* Bloco 3: Notícias Matinais sobre André Kubitschek no DF */}
+        {/* Bloco 3: Galeria Slide Coverflow do Instagram (@andrekubitschek) */}
+        <InstagramGallery />
+
+        {/* Bloco 4: Notícias Matinais sobre André Kubitschek no DF */}
         <MorningNewsFeedAK />
       </main>
 

@@ -1336,7 +1336,7 @@ export default function MandatoVivoView() {
                       disabled={isGenerating}
                     >
                       {isGenerating ? <Loader2 size={14} /> : <Sparkles size={14} />}
-                      <span>{summaryText ? 'Ocultar explicação IA' : 'Entender em 30 segundos (IA)'}</span>
+                      <span>{summaryText ? 'Ocultar explicação' : 'Entender em 30 segundos'}</span>
                     </button>
 
                     <a

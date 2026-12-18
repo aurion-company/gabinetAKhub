@@ -306,16 +306,23 @@ export default function HeroBanner3D() {
             font-size: clamp(1.9rem, 8vw, 2.5rem);
           }
           .ak-clean-hero-outer .ak-portrait-col {
-            justify-content: center;
+            justify-content: flex-start;
             padding-left: 0;
+            margin-left: -0.65rem;
           }
           .ak-clean-hero-outer .ak-portrait-img {
             height: 100%;
             max-height: 255px;
+            max-width: 64%;
+            object-position: bottom left;
+          }
+          .ak-clean-hero-outer .ak-bg-monogram-wrap {
+            right: 4%;
+            bottom: 16px;
           }
           .ak-clean-hero-outer .ak-bg-monogram {
-            width: 220px;
-            opacity: 0.95;
+            width: 168px;
+            opacity: 0.98;
           }
         }
       `}</style>

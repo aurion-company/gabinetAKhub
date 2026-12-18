@@ -368,5 +368,232 @@ model AiPortalConfig {
   updatedAt DateTime @updatedAt
 }
 
+model InstagramPostCache {
+  id                        String    @id @default(cuid())
+  shortcode                 String    @unique
+  mediaType                 String    // "IMAGE" | "VIDEO" | "CAROUSEL_ALBUM"
+  caption                   String    @default("")
+  permalink                 String
+  thumbnailUrl              String?
+  videoUrl                  String?
+  useOfficialIframeFallback Boolean   @default(false)
+  publishedAt               DateTime?
+  sortOrder                 Int       @default(0)
+  fetchedAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+}
+
+model InstagramFeaturedPost {
+  id        String   @id @default(cuid())
+  url       String   @unique
+  shortcode String
+  pinned    Boolean  @default(true)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model PlenaryMirrorConfig {
+  id                 String    @id @default("default")
+  enabled            Boolean   @default(false)
+  mirrorUrl          String?
+  pollingIntervalSec Int       @default(15)
+  authHeaderName     String?
+  authToken          String?
+  lastSyncedAt       DateTime?
+  lastStatus         String    @default("AWAITING_URL")
+  lastPayload        Json?
+  updatedBy          String?
+  updatedAt          DateTime  @updatedAt
+}
+
+model PlenarySnapshotCache {
+  id                String   @id @default("latest")
+  sessionCode       String?
+  sessionTitle      String?
+  currentPhase      String?
+  phaseRemainingSec Int?
+  quorumPresent     Int      @default(0)
+  quorumTotal       Int      @default(24)
+  ataSummary        String?
+  ataUrl            String?
+  billsOnAgenda     Json?
+  nominalVotes      Json?
+  akVotingHistory   Json?
+  sourceMode        String   @default("AWAITING_URL")
+  syncedAt          DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model DfMorningNewsItem {
+  id              String   @id @default(cuid())
+  title           String
+  summary         String?
+  ra              String   @default("Distrito Federal")
+  topic           String   @default("Política/CLDF")
+  sourceName      String
+  sourceUrl       String   @unique
+  imageUrl        String?
+  publishedAt     DateTime @default(now())
+  engagementScore Int      @default(50)
+  isMorningDigest Boolean  @default(true)
+  mentionsAk      Boolean  @default(false)
+  createdAt       DateTime @default(now())
+}
+
+model DfTrendingVideo24h {
+  id              String   @id @default(cuid())
+  title           String
+  platform        String   @default("YOUTUBE")
+  ra              String   @default("Distrito Federal")
+  topic           String   @default("DF em Alta")
+  sourceName      String
+  sourceUrl       String   @unique
+  thumbnailUrl    String?
+  publishedAt     DateTime @default(now())
+  engagementScore Int      @default(80)
+  mentionsAk      Boolean  @default(false)
+  createdAt       DateTime @default(now())
+}
+
+model RaPriorityConfig {
+  id               String   @id @default(cuid())
+  raName           String   @unique
+  tier             Int      @default(3) // 1 = Prioridade Máxima, 2 = Alta, 3 = Padrão
+  tierLabel        String   @default("Padrão")
+  historicalVotes  Int      @default(0)
+  subLocations     Json?
+  proportionalRank String?
+  weight           Int      @default(10)
+  active           Boolean  @default(true)
+  updatedAt        DateTime @updatedAt
+}
+
+model ProposalDecisionLog {
+  id                  String    @id @default(cuid())
+  proposalId          String    @unique
+  proposalType        String    // OFICIO_GDF | EMENDA | PROJETO_LEI | REQUERIMENTO | PAUTA | DEMANDA
+  proposalCode        String?
+  title               String
+  ra                  String?
+  sector              String?
+  authorName          String?
+  summary             String?
+  fullText            String?
+  impactNote          String?
+  attachmentUrl       String?
+  demandId            String?
+  decisionStatus      String    @default("PENDENTE") // PENDENTE | APROVADO | REPROVADO | PENSAR_EM_EQUIPE | REUNIAO_AGENDADA
+  deputyComment       String?
+  meetingEventId      String?
+  meetingDate         DateTime?
+  meetingFormat       String?   // PRESENCIAL | ONLINE
+  meetingParticipants Json?
+  decidedBy           String?
+  decidedAt           DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+}
+
+model TeamNotification {
+  id           String   @id @default(cuid())
+  title        String
+  message      String
+  category     String   @default("DECISION") // DECISION | MEETING | DEMAND | AGENDA
+  statusBadge  String?
+  targetModule String   @default("demandas")
+  proposalId   String?
+  read         Boolean  @default(false)
+  createdBy    String?
+  createdAt    DateTime @default(now())
+}
+
+// =======================================================
+// AGENDA DO MANDATO (POSTGRESQL + GOOGLE UNIDIRECIONAL)
+// =======================================================
+
+model Calendar {
+  id        String          @id @default(cuid())
+  slug      String          @unique
+  name      String
+  color     String          @default("#0052CC")
+  isDefault Boolean         @default(false)
+  isActive  Boolean         @default(true)
+  sortOrder Int             @default(0)
+  events    CalendarEvent[]
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+}
+
+model CalendarEvent {
+  id               String            @id @default(cuid())
+  calendarId       String
+  calendar         Calendar          @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+  title            String
+  description      String?
+  location         String?
+  status           String            @default("EVENTO") // URGENTE | IMPORTANTE | EVENTO | REUNIAO_EXTERNA | PLENARIO | COMISSAO
+  commission       String?
+  startAt          DateTime
+  endAt            DateTime
+  allDay           Boolean           @default(false)
+  hostName         String?
+  hostPhone        String?
+  participants     Json?
+  notificationsLog Json?
+  createdById      String?
+  updatedBy        String?
+  googleSynced     Boolean           @default(false)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  googleLinks      GoogleEventLink[]
+
+  @@index([startAt, endAt])
+  @@index([calendarId, startAt])
+}
+
+model CalendarSettings {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  dailyNotifyEnabled Boolean  @default(false)
+  notifyHour         Int      @default(7)
+  notifyCalendarIds  String[] @default([])
+  notifyPhones       String[] @default([])
+  allowDragAndDrop   Boolean  @default(true)
+  lastNotifiedDate   String?
+  updatedAt          DateTime @updatedAt
+}
+
+model GoogleCalendarIntegration {
+  id               String            @id @default(cuid())
+  userId           String            @unique
+  googleEmail      String?
+  targetCalendarId String?
+  calendarSummary  String            @default("Agenda do Mandato — André AK")
+  accessTokenEnc   String
+  refreshTokenEnc  String?
+  tokenExpiresAt   DateTime?
+  oauthScope       String?
+  isEnabled        Boolean           @default(true)
+  lastPushAt       DateTime?
+  lastPushError    String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  eventLinks       GoogleEventLink[]
+}
+
+model GoogleEventLink {
+  id            String                    @id @default(cuid())
+  integrationId String
+  integration   GoogleCalendarIntegration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+  eventId       String
+  event         CalendarEvent             @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  googleEventId String
+  lastSyncedAt  DateTime                  @default(now())
+
+  @@unique([integrationId, eventId])
+}
+
+
+
 
 

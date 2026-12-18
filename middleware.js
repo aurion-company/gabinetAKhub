@@ -2,6 +2,26 @@ import { NextResponse } from 'next/server';
 
 export function middleware(request) {
   const { pathname, search } = request.nextUrl;
+  const host = (request.headers.get('host') || '').toLowerCase();
+
+  // Subdomínio dedicado do Deputado (ex: deputado.ak.app.br ou deputado.localhost:3007)
+  const isDeputadoSubdomain = host.startsWith('deputado.');
+  if (
+    isDeputadoSubdomain &&
+    !pathname.startsWith('/deputado') &&
+    !pathname.startsWith('/api/') &&
+    !pathname.startsWith('/_next') &&
+    !pathname.startsWith('/assets/') &&
+    !pathname.startsWith('/logo/') &&
+    !pathname.startsWith('/uploads/') &&
+    pathname !== '/manifest-deputado.json' &&
+    pathname !== '/sw-deputado.js' &&
+    pathname !== '/favicon.ico'
+  ) {
+    const rewriteUrl = request.nextUrl.clone();
+    rewriteUrl.pathname = '/deputado';
+    return NextResponse.rewrite(rewriteUrl);
+  }
 
   // Redirecionamento amigável /login -> /acessar
   if (pathname === '/login') {
@@ -14,9 +34,12 @@ export function middleware(request) {
     return NextResponse.redirect(url);
   }
 
-  // Permitir rotas públicas de páginas e estáticos (Portal do Cidadão e APIs públicas sanitizadas)
+  // Permitir rotas públicas de páginas e estáticos (Portal do Cidadão, PWA do Deputado e APIs públicas)
   if (
     pathname === '/' ||
+    pathname.startsWith('/deputado') ||
+    pathname === '/manifest-deputado.json' ||
+    pathname === '/sw-deputado.js' ||
     pathname.startsWith('/portal') ||
     pathname === '/cadastro' ||
     pathname === '/acessar' ||
@@ -38,6 +61,8 @@ export function middleware(request) {
     pathname.startsWith('/api/whatsapp/webhook') ||
     pathname.startsWith('/api/activepieces/') ||
     pathname.startsWith('/api/cron/') ||
+    pathname.startsWith('/api/agenda/cron/') ||
+    pathname === '/api/agenda/google/callback' ||
     (pathname.startsWith('/api/media/') && !pathname.startsWith('/api/media/upload'))
   ) {
     return NextResponse.next();

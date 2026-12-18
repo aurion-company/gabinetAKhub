@@ -1,0 +1,31 @@
+{
+  "name": "André Kubitschek — Cockpit Executivo",
+  "short_name": "André AK",
+  "description": "Acesso executivo minimalista do Deputado Distrital André Kubitschek (CLDF): Cockpit, Radar DF, Aprovações & Assinador Digital e Agenda.",
+  "start_url": "/deputado",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050E36",
+  "theme_color": "#050E36",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/assets/ak/ak-avatar.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/ak/ak-avatar.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

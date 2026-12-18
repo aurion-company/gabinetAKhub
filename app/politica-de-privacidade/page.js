@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 import LegalLayout from '../../components/landing/LegalLayout';
 
 export default function PoliticaPrivacidade() {
@@ -6,7 +6,7 @@ export default function PoliticaPrivacidade() {
     <LegalLayout title="Política de Privacidade" updated="Atualizado em 17 de agosto de 2026">
       <section>
         <h2>1. Introdução</h2>
-        <p>A <strong>GabinetAK HUB</strong> ("GabinetAK HUB", "nós") respeita a sua privacidade e está comprometida em proteger os dados pessoais que você compartilha ao utilizar nossa plataforma de gestão política e administrativa.</p>
+        <p>O <strong>Gabinete AK</strong> respeita a sua privacidade e está comprometido em proteger os dados pessoais que você compartilha ao utilizar nossa plataforma de gestão política e administrativa.</p>
         <p>Esta Política de Privacidade descreve como coletamos, usamos, armazenamos e protegemos suas informações, em conformidade com a <strong>Lei Geral de Proteção de Dados (Lei nº 13.709/2018 – LGPD)</strong>.</p>
       </section>
 
@@ -51,7 +51,7 @@ export default function PoliticaPrivacidade() {
 
       <section>
         <h2>5. Armazenamento e Segurança</h2>
-        <p>Seus dados são armazenados em servidores seguros localizados não Brasil, com as seguintes proteções:</p>
+        <p>Seus dados são armazenados em servidores seguros localizados no Brasil, com as seguintes proteções:</p>
         <ul>
           <li>Criptografia em trânsito (TLS/HTTPS) e em repouso (AES-256)</li>
           <li>Controle de acesso por perfil e autenticação multifator</li>
@@ -66,7 +66,7 @@ export default function PoliticaPrivacidade() {
         <ul>
           <li>Confirmar a existência de tratamento dos seus dados</li>
           <li>Acessar, corrigir ou atualizar seus dados</li>
-          <li>Solicitar a anãonimização, bloqueio ou eliminação de dados desnecessários</li>
+          <li>Solicitar a anonimização, bloqueio ou eliminação de dados desnecessários</li>
           <li>Revogar o consentimento a qualquer momento</li>
           <li>Solicitar a portabilidade dos seus dados</li>
         </ul>
@@ -80,7 +80,7 @@ export default function PoliticaPrivacidade() {
 
       <section>
         <h2>8. Contato do Encarregado (DPO)</h2>
-        <p>Nãossa encarregada pelo tratamento de dados pessoais pode ser contatada através do e-mail: <strong>dpo@GabinetAK.com.br</strong> ou pelo telefone <strong>(62) 3251-0558</strong>.</p>
+        <p>Nossa encarregada pelo tratamento de dados pessoais pode ser contatada através do e-mail: <strong>dpo@GabinetAK.com.br</strong> ou pelo telefone <strong>(62) 3251-0558</strong>.</p>
       </section>
     </LegalLayout>
   );

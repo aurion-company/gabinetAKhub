@@ -791,3 +791,935 @@ button.btn-outline:hover {
 
 @media (max-width: 768px) { .mobile-hide { display: none !important; } }
 
+/* ============================================================================
+   APPLE MINIMALISTA & LIQUID GLASS — PAINEL INTERNO (ID ANDRÉ KUBITSCHEK)
+   Cores Oficiais: Branco (#FFFFFF / #F5F7FA), Azul AK (#0052CC / #2B7DE9 / #0A224E)
+   e Amarelo AK (#FFD600 / #FEF08A). Zero roxo, lilás ou verde-limão.
+   ============================================================================ */
+body:has(.ak-crm-shell) {
+  background-color: #F5F7FA !important;
+  background-image:
+    radial-gradient(circle at 12% 16%, rgba(43, 125, 233, 0.08) 0%, transparent 42%),
+    radial-gradient(circle at 86% 84%, rgba(255, 214, 0, 0.065) 0%, transparent 38%) !important;
+  background-attachment: fixed !important;
+  color: #0A224E !important;
+  font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+
+.ak-crm-shell {
+  --bg-base: #F5F7FA;
+  --bg-surface: rgba(255, 255, 255, 0.8);
+  --bg-elevated: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --bg-hover: rgba(0, 82, 204, 0.06);
+  --border: rgba(10, 34, 78, 0.08);
+  --border-glow: rgba(0, 82, 204, 0.24);
+
+  --text-primary: #0A224E;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+
+  --accent: #0052CC;
+  --accent-light: #2B7DE9;
+  --accent-deep: #0A224E;
+  --accent-ice: #EFF6FF;
+  --ak-yellow: #FFD600;
+  --ak-yellow-soft: #FEF08A;
+
+  --success: #059669;
+  --warning: #D97706;
+  --danger: #DC2626;
+
+  --sidebar-w: 276px;
+  --radius: 26px;
+  --radius-sm: 14px;
+  --shadow: 0 8px 30px rgba(10, 34, 78, 0.05);
+  --glass-blur: blur(24px);
+
+  width: 100%;
+  min-height: 100vh;
+  background: transparent;
+  color: var(--text-primary);
+  display: flex;
+}
+
+.ak-crm-shell h1,
+.ak-crm-shell h2,
+.ak-crm-shell h3,
+.ak-crm-shell h4 {
+  font-family: var(--font-jakarta), 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: -0.02em;
+  color: #0A224E;
+}
+
+.ak-crm-shell .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Main wrapper ajustado para a Sidebar Flutuante Glassmorphism */
+.ak-crm-shell .main-wrapper {
+  margin-left: calc(var(--sidebar-w) + 28px) !important;
+  width: calc(100% - (var(--sidebar-w) + 28px)) !important;
+  min-height: 100vh;
+  padding: 14px 22px 28px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  transition: margin-left 0.3s cubic-bezier(0.22, 1, 0.36, 1), width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ak-crm-shell .main-wrapper.expanded {
+  margin-left: 112px !important;
+  width: calc(100% - 112px) !important;
+}
+
+@media (max-width: 960px) {
+  .ak-crm-shell .main-wrapper,
+  .ak-crm-shell .main-wrapper.expanded {
+    margin-left: 0 !important;
+    width: 100% !important;
+    padding: 12px 14px 24px;
+  }
+}
+
+.ak-crm-shell .page-content {
+  padding: 0 !important;
+  width: 100%;
+  flex: 1;
+}
+
+/* Cartões Liquid Glass Apple */
+.ak-crm-shell .section-card.liquid-glass,
+.ak-crm-glass-card {
+  background: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+  box-shadow: 0 8px 30px rgba(10, 34, 78, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  border-radius: 26px !important;
+  color: #0A224E !important;
+}
+
+.ak-crm-shell .btn-primary {
+  background: #0052CC !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 8px 22px -8px rgba(0, 82, 204, 0.52) !important;
+  transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+.ak-crm-shell .btn-primary:hover {
+  background: #0A224E !important;
+  transform: translateY(-1px);
+}
+
+.ak-crm-shell .btn-primary.outline {
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #0A224E !important;
+  border: 1px solid rgba(10, 34, 78, 0.12) !important;
+  box-shadow: 0 4px 12px rgba(10, 34, 78, 0.04) !important;
+}
+
+/* Sidebar Flutuante Glassmorphism (Ref 3) */
+.ak-float-sidebar {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  bottom: 14px;
+  width: 276px;
+  z-index: 120;
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(26px);
+  -webkit-backdrop-filter: blur(26px);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: 28px;
+  box-shadow:
+    0 20px 50px -18px rgba(10, 34, 78, 0.14),
+    0 1px 0 rgba(255, 255, 255, 0.95) inset;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 12px;
+  gap: 10px;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: visible;
+}
+
+.ak-float-sidebar.collapsed {
+  width: 82px;
+  padding: 14px 10px;
+  align-items: center;
+}
+
+@media (max-width: 960px) {
+  .ak-float-sidebar {
+    transform: translateX(calc(-100% - 28px));
+  }
+  .ak-float-sidebar.mobile-open {
+    transform: translateX(0);
+    width: 282px;
+  }
+}
+
+.ak-float-sidebar-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 2px;
+  width: 100%;
+}
+
+.ak-float-sidebar-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.ak-float-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(10, 34, 78, 0.12);
+  border-radius: 99px;
+}
+
+.ak-sidebar-pill-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #334155;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-align: left;
+}
+
+.ak-float-sidebar.collapsed .ak-sidebar-pill-btn {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.ak-sidebar-pill-btn:hover {
+  background: rgba(0, 82, 204, 0.07);
+  color: #0A224E;
+}
+
+.ak-sidebar-pill-btn.active {
+  background: linear-gradient(135deg, #0052CC, #2B7DE9);
+  color: #FFFFFF;
+  font-weight: 700;
+  box-shadow: 0 10px 22px -10px rgba(0, 82, 204, 0.65);
+}
+
+/* Segurança de contraste para módulos secundários não refatorados ainda */
+.ak-crm-shell .modal-content,
+.ak-crm-shell .upgrade-box {
+  background: rgba(255, 255, 255, 0.96) !important;
+  color: #0A224E !important;
+  border: 1px solid rgba(10, 34, 78, 0.1) !important;
+  border-radius: 26px !important;
+}
+
+.ak-crm-shell .stat-card.liquid-glass {
+  background: rgba(255, 255, 255, 0.86) !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  border-radius: 22px !important;
+}
+
+.ak-crm-shell .stat-value {
+  color: #0A224E !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.ak-crm-shell .stat-label {
+  color: #64748B !important;
+}
+
+
+
+
+/* ============================================================================
+   TIPOGRAFIA GLOBAL — GOOGLE SANS FLEX (EIXOS VARIÁVEIS POR TIPO DE ELEMENTO)
+   ============================================================================ */
+:root {
+  --font-google-flex: 'Google Sans Flex', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-jakarta: 'Google Sans Flex', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-inter: 'Google Sans Flex', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html,
+body,
+body:has(.ak-crm-shell),
+body:has(.ak-portal-root) {
+  font-family: var(--font-google-flex) !important;
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 14, "wght" 430;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Títulos Principais (Display / Hero / Page Headers) */
+h1 {
+  font-family: var(--font-google-flex) !important;
+  font-variation-settings: "opsz" 56, "wght" 800;
+  letter-spacing: -0.028em;
+  line-height: 1.14;
+}
+
+/* Títulos de Seção */
+h2 {
+  font-family: var(--font-google-flex) !important;
+  font-variation-settings: "opsz" 38, "wght" 750;
+  letter-spacing: -0.022em;
+  line-height: 1.2;
+}
+
+/* Subtítulos e Títulos de Cards */
+h3,
+h4 {
+  font-family: var(--font-google-flex) !important;
+  font-variation-settings: "opsz" 24, "wght" 700;
+  letter-spacing: -0.015em;
+  line-height: 1.28;
+}
+
+h5,
+h6 {
+  font-family: var(--font-google-flex) !important;
+  font-variation-settings: "opsz" 18, "wght" 650;
+  letter-spacing: -0.01em;
+}
+
+/* Parágrafos, listas e células de tabela */
+p,
+li,
+td {
+  font-family: var(--font-google-flex) !important;
+  font-variation-settings: "opsz" 14, "wght" 430;
+}
+
+/* Campos de Escrita, Inputs, Selects e Textareas (Leitura & Digitação Otimizada) */
+input,
+textarea,
+select {
+  font-family: var(--font-google-flex) !important;
+  font-variation-settings: "opsz" 14, "wght" 470;
+  letter-spacing: 0.004em;
+}
+
+input::placeholder,
+textarea::placeholder {
+  font-family: var(--font-google-flex) !important;
+  font-variation-settings: "opsz" 14, "wght" 400;
+}
+
+/* Rótulos, Cabeçalhos de Tabela e Botões */
+label,
+th {
+  font-family: var(--font-google-flex) !important;
+  font-variation-settings: "opsz" 13, "wght" 660;
+}
+
+button {
+  font-family: var(--font-google-flex) !important;
+  font-variation-settings: "opsz" 14, "wght" 650;
+  letter-spacing: -0.005em;
+}
+
+/* ============================================================================
+   MODO ESCURO (DARK MODE) — DEGRADÊ AZUL OFICIAL AK (#050E36 -> #0D2578 -> #224CD0)
+   Liquid Glass translúcido azulado, botões em degradê azul e Agenda preservada.
+   ============================================================================ */
+html[data-theme="dark"] body:has(.ak-crm-shell) {
+  background-color: #061242 !important;
+  background-image: linear-gradient(125deg, #050E36 0%, #0A1D5E 48%, #153599 100%) !important;
+  background-attachment: fixed !important;
+  color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] .ak-crm-shell {
+  --bg-base: #061242;
+  --bg-surface: rgba(8, 22, 74, 0.66);
+  --bg-elevated: rgba(12, 31, 98, 0.78);
+  --bg-card: rgba(10, 26, 84, 0.72);
+  --bg-hover: rgba(34, 76, 208, 0.28);
+  --border: rgba(140, 180, 255, 0.24);
+  --text-primary: #FFFFFF;
+  --text-secondary: #E2ECFF;
+  --text-muted: #B6CCFF;
+  --accent: #60A5FA;
+  --accent-light: #93C5FD;
+  --accent-deep: #FFFFFF;
+  --accent-ice: rgba(96, 165, 250, 0.18);
+  --success: #34D399;
+  --warning: #FDE047;
+  --danger: #FCA5A5;
+  color: #FFFFFF !important;
+}
+
+/* Garante destaque alto em TODOS os ícones SVG no Dark Mode (Branco nítido sobre o degradê azul) */
+html[data-theme="dark"] .ak-crm-shell svg.lucide:not([stroke="#FFD600"]):not([color="#FFD600"]):not([stroke="#10B981"]):not([color="#10B981"]):not([stroke="#EF4444"]):not([color="#EF4444"]):not([stroke="#DC2626"]):not([color="#DC2626"]) {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+  filter: drop-shadow(0 1px 4px rgba(147, 197, 253, 0.35));
+}
+
+/* Caixas de ícones nos cards: vidro iluminado para o ícone saltar sobre o fundo */
+html[data-theme="dark"] .ak-crm-shell div[style*="width: 34px"][style*="height: 34px"],
+html[data-theme="dark"] .ak-crm-shell div[style*="width: 36px"][style*="height: 36px"],
+html[data-theme="dark"] .ak-crm-shell div[style*="width: 40px"][style*="height: 40px"] {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Tags e badges dentro de tabelas nunca ficam tom sobre tom no Dark Mode */
+html[data-theme="dark"] .ak-crm-shell td span[style*="padding"] {
+  color: #EFF6FF !important;
+  background-color: rgba(59, 130, 246, 0.26) !important;
+  border: 1px solid rgba(147, 197, 253, 0.42) !important;
+}
+
+/* Liquid Glass Azul (Sidebar, Topbar, Cards div/a/form/section/article, Gráficos, Colunas Kanban, Painéis) */
+html[data-theme="dark"] .ak-float-sidebar,
+html[data-theme="dark"] .ak-crm-shell header,
+html[data-theme="dark"] .ak-crm-shell .section-card,
+html[data-theme="dark"] .ak-crm-shell .ak-crm-glass-card,
+html[data-theme="dark"] .ak-crm-shell .ak-agenda-topbar,
+html[data-theme="dark"] .ak-crm-shell a[style*="background"][style*="rgb(255, 255, 255)"],
+html[data-theme="dark"] .ak-crm-shell a[style*="background"][style*="rgba(255, 255, 255"],
+html[data-theme="dark"] .ak-crm-shell form[style*="background"][style*="rgb(255, 255, 255)"],
+html[data-theme="dark"] .ak-crm-shell form[style*="background"][style*="rgba(255, 255, 255"],
+html[data-theme="dark"] .ak-crm-shell section[style*="background"][style*="rgb(255, 255, 255)"],
+html[data-theme="dark"] .ak-crm-shell article[style*="background"][style*="rgb(255, 255, 255)"],
+html[data-theme="dark"] .ak-crm-shell div[style*="background"][style*="rgb(255, 255, 255)"],
+html[data-theme="dark"] .ak-crm-shell div[style*="background"][style*="rgba(255, 255, 255"],
+html[data-theme="dark"] .ak-crm-shell div[style*="background"][style*="rgb(248, 250, 252)"],
+html[data-theme="dark"] .ak-crm-shell div[style*="background"][style*="rgba(248, 250, 252"],
+html[data-theme="dark"] .ak-crm-shell div[style*="background"][style*="rgb(245, 247, 250)"],
+html[data-theme="dark"] .ak-crm-shell div[style*="background"][style*="rgb(241, 245, 249)"],
+html[data-theme="dark"] .ak-crm-shell div[style*="background"][style*="rgba(241, 245, 249"],
+html[data-theme="dark"] .ak-crm-shell div[style*="background"][style*="rgb(239, 246, 255)"],
+html[data-theme="dark"] .ak-crm-shell div[style*="background"][style*="rgb(254, 242, 242)"],
+html[data-theme="dark"] .ak-crm-shell div[style*="background"][style*="rgb(236, 253, 245)"],
+html[data-theme="dark"] .ak-crm-shell div[style*="background"][style*="rgb(254, 249, 195)"],
+html[data-theme="dark"] .ak-crm-shell div[style*="background"][style*="rgb(255, 251, 235)"],
+html[data-theme="dark"] .ak-crm-shell div[style*="background"][style*="rgb(254, 252, 232)"],
+html[data-theme="dark"] .ak-crm-shell div[style*="background"][style*="rgb(255, 247, 237)"],
+html[data-theme="dark"] .ak-crm-shell div[style*="background"][style*="rgb(219, 234, 254)"] {
+  background: linear-gradient(145deg, rgba(8, 23, 78, 0.78) 0%, rgba(18, 45, 134, 0.58) 100%) !important;
+  backdrop-filter: blur(22px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(150%) !important;
+  border-color: rgba(140, 180, 255, 0.24) !important;
+  color: #F8FAFC !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 32px rgba(3, 8, 30, 0.42) !important;
+}
+
+/* Menu Lateral (Sidebar): textos 100% nítidos + busca alinhada */
+html[data-theme="dark"] .ak-float-sidebar,
+html[data-theme="dark"] .ak-float-sidebar .ak-sidebar-pill-btn,
+html[data-theme="dark"] .ak-float-sidebar button,
+html[data-theme="dark"] .ak-float-sidebar span {
+  color: #EAF1FF !important;
+}
+
+html[data-theme="dark"] .ak-float-sidebar .ak-sidebar-pill-btn:hover {
+  background: rgba(34, 76, 208, 0.34) !important;
+}
+
+html[data-theme="dark"] .ak-float-sidebar .ak-sidebar-pill-btn.active {
+  background: linear-gradient(135deg, #0D2578 0%, #224CD0 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 20px rgba(34, 76, 208, 0.45) !important;
+}
+
+/* Badge amarelo na sidebar (ex: contador "3") sempre com número azul-marinho escuro */
+html[data-theme="dark"] .ak-float-sidebar span[style*="rgb(255, 214, 0)"] {
+  background: #FFD600 !important;
+  color: #0A224E !important;
+}
+
+html[data-theme="dark"] .ak-sidebar-search {
+  background: rgba(5, 14, 54, 0.72) !important;
+  border: 1px solid rgba(140, 180, 255, 0.28) !important;
+}
+
+html[data-theme="dark"] .ak-sidebar-search-input {
+  background: transparent !important;
+  border: none !important;
+  color: #FFFFFF !important;
+}
+
+/* Botões e sub-cards em Dark Mode (usando o Degradê Azul AK) */
+html[data-theme="dark"] .ak-crm-shell nav[style*="241, 245, 249"],
+html[data-theme="dark"] .ak-crm-shell button[style*="255, 255, 255"]:not(.ak-agenda-event-card),
+html[data-theme="dark"] .ak-crm-shell button[style*="248, 250, 252"]:not(.ak-agenda-event-card),
+html[data-theme="dark"] .ak-crm-shell button[style*="239, 246, 255"]:not(.ak-agenda-event-card),
+html[data-theme="dark"] .ak-crm-shell a[style*="254, 242, 242"],
+html[data-theme="dark"] .ak-crm-shell a[style*="248, 250, 252"] {
+  background: linear-gradient(135deg, rgba(13, 37, 120, 0.78) 0%, rgba(34, 76, 208, 0.56) 100%) !important;
+  border-color: rgba(140, 180, 255, 0.28) !important;
+  color: #FFFFFF !important;
+}
+
+/* Botões Primários no Dark Mode com o Degradê Azul Oficial */
+html[data-theme="dark"] .ak-crm-shell .btn-primary,
+html[data-theme="dark"] .ak-crm-shell button[style*="rgb(0, 82, 204)"]:not(.ak-agenda-event-card),
+html[data-theme="dark"] .ak-crm-shell button[style*="rgb(10, 34, 78)"]:not(.ak-agenda-event-card) {
+  background: linear-gradient(135deg, #0D2578 0%, #224CD0 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(147, 197, 253, 0.35) !important;
+}
+
+/* Agenda do AK no Dark Mode: preserva cores padrão dos cards + gradiente para separar os dias */
+html[data-theme="dark"] .ak-agenda-day-cell {
+  border-left: 1px solid rgba(140, 180, 255, 0.16) !important;
+}
+
+html[data-theme="dark"] .ak-agenda-day-cell:nth-child(even) {
+  background: linear-gradient(180deg, rgba(34, 76, 208, 0.14) 0%, rgba(7, 20, 74, 0.04) 100%) !important;
+}
+
+html[data-theme="dark"] .ak-agenda-day-cell:nth-child(odd) {
+  background: linear-gradient(180deg, rgba(10, 29, 94, 0.10) 0%, rgba(5, 14, 54, 0.02) 100%) !important;
+}
+
+/* Textos nítidos no Dark Mode (baixa especificidade via :where para NUNCA sobrescrever badges/botões amarelos ou quentes) */
+html[data-theme="dark"] .ak-crm-shell :where([style*="color: rgb(10, 34, 78)"]):not(.ak-agenda-event-card):not(.ak-agenda-event-card *):not([style*="255, 214, 0"]):not([style*="254, 240, 138"]),
+html[data-theme="dark"] .ak-crm-shell :where([style*="color: rgb(15, 23, 42)"]):not(.ak-agenda-event-card):not(.ak-agenda-event-card *):not([style*="255, 214, 0"]),
+html[data-theme="dark"] .ak-crm-shell :where([style*="color: rgb(30, 41, 59)"]):not(.ak-agenda-event-card):not(.ak-agenda-event-card *):not([style*="255, 214, 0"]),
+html[data-theme="dark"] .ak-crm-shell :where([style*="color: rgb(51, 65, 85)"]):not(.ak-agenda-event-card):not(.ak-agenda-event-card *):not([style*="255, 214, 0"]),
+html[data-theme="dark"] .ak-crm-shell h1,
+html[data-theme="dark"] .ak-crm-shell h2,
+html[data-theme="dark"] .ak-crm-shell h3,
+html[data-theme="dark"] .ak-crm-shell h4,
+html[data-theme="dark"] .ak-crm-shell strong,
+html[data-theme="dark"] .ak-crm-shell label,
+html[data-theme="dark"] .ak-crm-shell td,
+html[data-theme="dark"] .ak-crm-shell th {
+  color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] .ak-crm-shell [style*="color: rgb(71, 85, 105)"]:not(.ak-agenda-event-card *),
+html[data-theme="dark"] .ak-crm-shell [style*="color: rgb(100, 116, 139)"]:not(.ak-agenda-event-card *),
+html[data-theme="dark"] .ak-crm-shell p {
+  color: #DCE7FF !important;
+}
+
+html[data-theme="dark"] .ak-crm-shell [style*="color: rgb(0, 82, 204)"] {
+  color: #93C5FD !important;
+}
+
+html[data-theme="dark"] .ak-crm-shell input:not(.ak-sidebar-search-input),
+html[data-theme="dark"] .ak-crm-shell textarea,
+html[data-theme="dark"] .ak-crm-shell select {
+  background-color: rgba(5, 14, 54, 0.78) !important;
+  color: #FFFFFF !important;
+  border-color: rgba(140, 180, 255, 0.30) !important;
+}
+
+html[data-theme="dark"] .ak-crm-shell table,
+html[data-theme="dark"] .ak-crm-shell tr {
+  background-color: rgba(8, 22, 74, 0.65) !important;
+  border-color: rgba(140, 180, 255, 0.16) !important;
+}
+
+html[data-theme="dark"] .ak-crm-shell thead tr {
+  background-color: rgba(16, 40, 120, 0.72) !important;
+}
+
+/* ============================================================================
+   MODO ALTO CONTRASTE (EXCLUSIVO DO PAINEL CRM — 100% PRETO E BRANCO)
+   Portal do Cidadão permanece sempre no seu Light Mode original.
+   ============================================================================ */
+html[data-theme="high-contrast"] body:has(.ak-crm-shell) {
+  background: #000000 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="high-contrast"] .ak-crm-shell {
+  --bg-base: #000000;
+  --bg-surface: #000000;
+  --bg-elevated: #000000;
+  --bg-card: #000000;
+  --border: #FFFFFF;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #FFFFFF;
+  background: #000000 !important;
+  color: #FFFFFF !important;
+}
+
+/* Todos os containers, cards, sidebar, topbar, badges e tags do CRM -> PRETO PURO com borda BRANCA */
+html[data-theme="high-contrast"] .ak-float-sidebar,
+html[data-theme="high-contrast"] .ak-crm-shell header,
+html[data-theme="high-contrast"] .ak-crm-shell nav,
+html[data-theme="high-contrast"] .ak-crm-shell .section-card,
+html[data-theme="high-contrast"] .ak-crm-shell .ak-crm-glass-card,
+html[data-theme="high-contrast"] .ak-crm-shell table,
+html[data-theme="high-contrast"] .ak-crm-shell tr,
+html[data-theme="high-contrast"] .ak-crm-shell div[style*="background"],
+html[data-theme="high-contrast"] .ak-crm-shell span[style*="background"],
+html[data-theme="high-contrast"] .ak-crm-shell a[style*="background"] {
+  background: #000000 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-theme="high-contrast"] .ak-crm-shell span[style*="border-radius: 999"] {
+  border: 1px solid #FFFFFF !important;
+  background: #000000 !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="high-contrast"] .ak-float-sidebar,
+html[data-theme="high-contrast"] .ak-crm-shell header,
+html[data-theme="high-contrast"] .ak-crm-shell .section-card,
+html[data-theme="high-contrast"] .ak-crm-shell .ak-crm-glass-card,
+html[data-theme="high-contrast"] .ak-crm-shell table,
+html[data-theme="high-contrast"] .ak-crm-shell tr,
+html[data-theme="high-contrast"] .ak-crm-shell [style*="border-radius: 2"],
+html[data-theme="high-contrast"] .ak-crm-shell [style*="border-radius: 1"] {
+  border-color: #FFFFFF !important;
+}
+
+/* Campo "Buscar módulo..." limpo sem borda dupla interna */
+html[data-theme="high-contrast"] .ak-sidebar-search {
+  background: #000000 !important;
+  border: 1.5px solid #FFFFFF !important;
+  border-radius: 9999px !important;
+}
+
+html[data-theme="high-contrast"] .ak-sidebar-search-input {
+  background: transparent !important;
+  border: none !important;
+  color: #FFFFFF !important;
+}
+
+/* Textos sempre branco puro dentro do CRM */
+html[data-theme="high-contrast"] .ak-crm-shell h1,
+html[data-theme="high-contrast"] .ak-crm-shell h2,
+html[data-theme="high-contrast"] .ak-crm-shell h3,
+html[data-theme="high-contrast"] .ak-crm-shell h4,
+html[data-theme="high-contrast"] .ak-crm-shell h5,
+html[data-theme="high-contrast"] .ak-crm-shell h6,
+html[data-theme="high-contrast"] .ak-crm-shell p,
+html[data-theme="high-contrast"] .ak-crm-shell span,
+html[data-theme="high-contrast"] .ak-crm-shell strong,
+html[data-theme="high-contrast"] .ak-crm-shell li,
+html[data-theme="high-contrast"] .ak-crm-shell td,
+html[data-theme="high-contrast"] .ak-crm-shell th,
+html[data-theme="high-contrast"] .ak-crm-shell label,
+html[data-theme="high-contrast"] .ak-crm-shell small {
+  color: #FFFFFF !important;
+}
+
+/* Botões do CRM: preto com borda branca; ativo/hover: branco com texto preto (21:1) */
+html[data-theme="high-contrast"] .ak-crm-shell button {
+  background: #000000 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border: 1.5px solid #FFFFFF !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="high-contrast"] .ak-crm-shell button:hover,
+html[data-theme="high-contrast"] .ak-crm-shell button[aria-checked="true"],
+html[data-theme="high-contrast"] .ak-crm-shell button.active,
+html[data-theme="high-contrast"] .ak-crm-shell .ak-sidebar-pill-btn.active {
+  background: #FFFFFF !important;
+  color: #000000 !important;
+  border-color: #FFFFFF !important;
+}
+
+html[data-theme="high-contrast"] .ak-crm-shell button:hover *,
+html[data-theme="high-contrast"] .ak-crm-shell button[aria-checked="true"] *,
+html[data-theme="high-contrast"] .ak-crm-shell button.active *,
+html[data-theme="high-contrast"] .ak-crm-shell .ak-sidebar-pill-btn.active * {
+  color: #000000 !important;
+  stroke: #000000 !important;
+}
+
+/* Links brancos sublinhados no CRM */
+html[data-theme="high-contrast"] .ak-crm-shell a {
+  color: #FFFFFF !important;
+  text-decoration: underline !important;
+}
+
+/* Inputs/Selects/Textareas no CRM */
+html[data-theme="high-contrast"] .ak-crm-shell input:not(.ak-sidebar-search-input),
+html[data-theme="high-contrast"] .ak-crm-shell textarea,
+html[data-theme="high-contrast"] .ak-crm-shell select {
+  background: #000000 !important;
+  color: #FFFFFF !important;
+  border: 1.5px solid #FFFFFF !important;
+}
+
+html[data-theme="high-contrast"] .ak-crm-shell input::placeholder,
+html[data-theme="high-contrast"] .ak-crm-shell textarea::placeholder {
+  color: #D4D4D4 !important;
+}
+
+html[data-theme="high-contrast"] .ak-crm-shell button:focus-visible,
+html[data-theme="high-contrast"] .ak-crm-shell a:focus-visible,
+html[data-theme="high-contrast"] .ak-crm-shell input:focus-visible,
+html[data-theme="high-contrast"] .ak-crm-shell textarea:focus-visible,
+html[data-theme="high-contrast"] .ak-crm-shell select:focus-visible {
+  outline: 3px solid #FFFFFF !important;
+  outline-offset: 2px !important;
+}
+
+
+/* ============================================================================
+   BLINDAGEM GLOBAL ANTI TOM-SOBRE-TOM (LIGHT / DARK / ALTO CONTRASTE)
+   Garante contraste mínimo WCAG AA/AAA em todas as páginas, cards, badges,
+   tabelas, selects, placeholders e gráficos Recharts.
+   ============================================================================ */
+
+/* 1. MODO CLARO: impede textos claros legados sobre fundos brancos e corrige selects */
+html[data-theme="light"] .ak-crm-shell input,
+html[data-theme="light"] .ak-crm-shell textarea,
+html[data-theme="light"] .ak-crm-shell select {
+  background-color: #FFFFFF;
+  color: #0A224E;
+  border-color: #CBD5E1;
+}
+
+html[data-theme="light"] .ak-crm-shell input::placeholder,
+html[data-theme="light"] .ak-crm-shell textarea::placeholder {
+  color: #64748B !important;
+}
+
+html[data-theme="light"] .ak-crm-shell select option {
+  background-color: #FFFFFF;
+  color: #0A224E;
+}
+
+html[data-theme="light"] .ak-crm-shell .section-card td,
+html[data-theme="light"] .ak-crm-shell .section-card th,
+html[data-theme="light"] .ak-crm-shell .section-card p,
+html[data-theme="light"] .ak-crm-shell .section-card label {
+  color: #1E293B;
+}
+
+/* 2. MODO ESCURO: elimina 100% de textos escuros sobre fundos azul-escuro */
+html[data-theme="dark"] .ak-crm-shell [style*="color: rgb(30, 58, 138)"]:not(.ak-agenda-event-card *),
+html[data-theme="dark"] .ak-crm-shell [style*="color: rgb(30, 64, 175)"]:not(.ak-agenda-event-card *),
+html[data-theme="dark"] .ak-crm-shell [style*="color: rgb(7, 89, 133)"]:not(.ak-agenda-event-card *),
+html[data-theme="dark"] .ak-crm-shell [style*="color: rgb(21, 94, 117)"]:not(.ak-agenda-event-card *),
+html[data-theme="dark"] .ak-crm-shell [style*="color: rgb(29, 78, 216)"]:not(.ak-agenda-event-card *),
+html[data-theme="dark"] .ak-crm-shell [style*="color: rgb(37, 99, 235)"]:not(.ak-agenda-event-card *) {
+  color: #93C5FD !important;
+}
+
+html[data-theme="dark"] .ak-crm-shell [style*="color: rgb(6, 95, 70)"]:not(.ak-agenda-event-card *),
+html[data-theme="dark"] .ak-crm-shell [style*="color: rgb(22, 101, 52)"]:not(.ak-agenda-event-card *) {
+  color: #6EE7B7 !important;
+}
+
+html[data-theme="dark"] .ak-crm-shell [style*="color: rgb(113, 63, 18)"]:not(.ak-agenda-event-card *),
+html[data-theme="dark"] .ak-crm-shell [style*="color: rgb(180, 83, 9)"]:not(.ak-agenda-event-card *),
+html[data-theme="dark"] .ak-crm-shell [style*="color: rgb(133, 77, 14)"]:not(.ak-agenda-event-card *) {
+  color: #FDE047 !important;
+}
+
+html[data-theme="dark"] .ak-crm-shell [style*="color: rgb(153, 27, 27)"]:not(.ak-agenda-event-card *),
+html[data-theme="dark"] .ak-crm-shell [style*="color: rgb(185, 28, 28)"]:not(.ak-agenda-event-card *),
+html[data-theme="dark"] .ak-crm-shell [style*="color: rgb(220, 38, 38)"]:not(.ak-agenda-event-card *) {
+  color: #FCA5A5 !important;
+}
+
+/* Badges e pills com fundo pastel claro no Dark Mode viram vidro escuro com borda luminosa */
+html[data-theme="dark"] .ak-crm-shell span[style*="rgb(239, 246, 255)"],
+html[data-theme="dark"] .ak-crm-shell span[style*="rgb(219, 234, 254)"],
+html[data-theme="dark"] .ak-crm-shell span[style*="rgb(224, 242, 254)"],
+html[data-theme="dark"] .ak-crm-shell span[style*="rgb(241, 245, 249)"],
+html[data-theme="dark"] .ak-crm-shell span[style*="rgb(226, 232, 240)"],
+html[data-theme="dark"] .ak-crm-shell span[style*="rgb(207, 250, 254)"] {
+  background: rgba(34, 76, 208, 0.34) !important;
+  color: #EFF6FF !important;
+  border-color: rgba(147, 197, 253, 0.45) !important;
+}
+
+html[data-theme="dark"] .ak-crm-shell span[style*="rgb(236, 253, 245)"],
+html[data-theme="dark"] .ak-crm-shell span[style*="rgb(209, 250, 229)"],
+html[data-theme="dark"] .ak-crm-shell span[style*="rgb(220, 252, 231)"] {
+  background: rgba(5, 150, 105, 0.28) !important;
+  color: #A7F3D0 !important;
+  border-color: rgba(110, 231, 183, 0.45) !important;
+}
+
+html[data-theme="dark"] .ak-crm-shell span[style*="rgb(254, 242, 242)"],
+html[data-theme="dark"] .ak-crm-shell span[style*="rgb(254, 226, 226)"] {
+  background: rgba(220, 38, 38, 0.28) !important;
+  color: #FECACA !important;
+  border-color: rgba(252, 165, 165, 0.45) !important;
+}
+
+html[data-theme="dark"] .ak-crm-shell span[style*="rgb(254, 249, 195)"] {
+  background: rgba(255, 214, 0, 0.22) !important;
+  color: #FEF08A !important;
+  border-color: rgba(255, 214, 0, 0.55) !important;
+}
+
+/* Proteção absoluta: texto dentro de fundo AMARELO SÓLIDO (#FFD600 / #FEF08A) é SEMPRE azul marinho escuro
+   (NÃO afeta badges translúcidos rgba(255, 214, 0, 0.20) como "Briefing Executivo", que mantêm texto amarelo #FFD600!) */
+html[data-theme="dark"] .ak-crm-shell [style*="background: rgb(255, 214, 0)"],
+html[data-theme="dark"] .ak-crm-shell [style*="background: rgb(255, 214, 0)"] *,
+html[data-theme="dark"] .ak-crm-shell [style*="background: linear-gradient(135deg, rgb(254, 240, 138)"],
+html[data-theme="dark"] .ak-crm-shell [style*="background: linear-gradient(135deg, rgb(254, 240, 138)"] * {
+  color: #0A224E !important;
+}
+
+html[data-theme="dark"] .ak-crm-shell span[style*="rgba(255, 214, 0"] {
+  background: rgba(255, 214, 0, 0.22) !important;
+  color: #FFD600 !important;
+  border: 1px solid rgba(255, 214, 0, 0.55) !important;
+}
+
+/* Hierarquia de Títulos de Cards em todo o sistema (maior destaque sobre o texto abaixo) */
+.ak-crm-shell .ak-crm-glass-card h2,
+.ak-crm-shell .section-card h2 {
+  font-size: 1.22rem !important;
+  font-variation-settings: "opsz" 32, "wght" 800 !important;
+  letter-spacing: -0.02em !important;
+}
+
+.ak-crm-shell .ak-crm-glass-card h3,
+.ak-crm-shell .section-card h3 {
+  font-size: 1.08rem !important;
+  font-variation-settings: "opsz" 26, "wght" 800 !important;
+  letter-spacing: -0.018em !important;
+}
+
+/* Selects, placeholders e gráficos Recharts no Dark Mode */
+html[data-theme="dark"] select option {
+  background-color: #07144A !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #9CB6E8 !important;
+}
+
+html[data-theme="dark"] .recharts-text,
+html[data-theme="dark"] .recharts-cartesian-axis-tick-value,
+html[data-theme="dark"] .recharts-legend-item-text {
+  fill: #DCE7FF !important;
+  color: #DCE7FF !important;
+}
+
+/* 3. ALTO CONTRASTE: selects, placeholders e gráficos 100% preto & branco */
+html[data-theme="high-contrast"] select option {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="high-contrast"] .recharts-text,
+html[data-theme="high-contrast"] .recharts-cartesian-axis-tick-value,
+html[data-theme="high-contrast"] .recharts-legend-item-text {
+  fill: #FFFFFF !important;
+  color: #FFFFFF !important;
+}
+
+
+/* ============================================================================
+   REGRA UNIVERSAL (ESPECIFICIDADE ABSOLUTA): BOTÕES, BADGES, CARDS E ÍCONES
+   COM FUNDO AMARELO OU COR QUENTE -> TEXTO E ÍCONES SEMPRE AZUL ESCURO (#0A224E)
+   (Casa APENAS background/background-color amarelo, nunca texto amarelo em fundo azul!)
+   ============================================================================ */
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background: rgb(255, 214, 0)"],
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background: rgb(255, 214, 0)"] *,
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background-color: rgb(255, 214, 0)"],
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background-color: rgb(255, 214, 0)"] *,
+html:not([data-theme="high-contrast"]) body .ak-float-sidebar [style*="background: rgb(255, 214, 0)"],
+html:not([data-theme="high-contrast"]) body .ak-float-sidebar [style*="background: rgb(255, 214, 0)"] *,
+html:not([data-theme="high-contrast"]) body .ak-float-sidebar [style*="background-color: rgb(255, 214, 0)"],
+html:not([data-theme="high-contrast"]) body .ak-float-sidebar [style*="background-color: rgb(255, 214, 0)"] *,
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background: rgb(254, 240, 138)"],
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background: rgb(254, 240, 138)"] *,
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background: rgb(253, 224, 71)"],
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background: rgb(253, 224, 71)"] *,
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background: rgb(250, 204, 21)"],
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background: rgb(250, 204, 21)"] *,
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background: rgb(251, 191, 36)"],
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background: rgb(251, 191, 36)"] *,
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background: rgb(245, 158, 11)"],
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background: rgb(245, 158, 11)"] *,
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background: rgb(251, 146, 60)"],
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background: rgb(251, 146, 60)"] *,
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background: linear-gradient(135deg, rgb(254, 240, 138)"],
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background: linear-gradient(135deg, rgb(254, 240, 138)"] * {
+  color: #0A224E !important;
+}
+
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background: rgb(255, 214, 0)"] svg,
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background-color: rgb(255, 214, 0)"] svg,
+html:not([data-theme="high-contrast"]) body .ak-float-sidebar [style*="background: rgb(255, 214, 0)"] svg,
+html:not([data-theme="high-contrast"]) body .ak-float-sidebar [style*="background-color: rgb(255, 214, 0)"] svg,
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background: rgb(254, 240, 138)"] svg,
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background: rgb(253, 224, 71)"] svg,
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background: rgb(250, 204, 21)"] svg,
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background: rgb(251, 191, 36)"] svg,
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background: rgb(245, 158, 11)"] svg,
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background: rgb(251, 146, 60)"] svg,
+html:not([data-theme="high-contrast"]) body .ak-crm-shell [style*="background: linear-gradient(135deg, rgb(254, 240, 138)"] svg {
+  color: #0A224E !important;
+  stroke: #0A224E !important;
+  filter: none !important;
+}
+
+
+/* ============================================================================
+   MÁSCARA HOVER UNIFICADA NA SIDEBAR (IGUAL AOS BOTÕES DO MENU PRINCIPAL)
+   Aplica o mesmo destaque em pílula nas categorias e subitens de Módulos.
+   ============================================================================ */
+.ak-float-sidebar .ak-sidebar-cat-btn,
+.ak-float-sidebar .ak-sidebar-sub-btn {
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+
+.ak-float-sidebar .ak-sidebar-cat-btn:hover,
+.ak-float-sidebar .ak-sidebar-sub-btn:not(.active):hover {
+  background: rgba(0, 82, 204, 0.08) !important;
+  color: #0A224E !important;
+}
+
+html[data-theme="dark"] .ak-float-sidebar .ak-sidebar-cat-btn:hover,
+html[data-theme="dark"] .ak-float-sidebar .ak-sidebar-sub-btn:not(.active):hover {
+  background: rgba(34, 76, 208, 0.34) !important;
+  color: #FFFFFF !important;
+}
+
+/* ============================================================================
+   COCKPIT MOBILE PWA DO DEPUTADO (/deputado & deputado.ak.app.br) — ROBOTO
+   ============================================================================ */
+.ak-deputado-pwa-root,
+.ak-deputado-pwa-root * {
+  font-family: var(--font-roboto), Roboto, -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-variation-settings: normal !important;
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+}
+
+.ak-deputado-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.ak-deputado-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

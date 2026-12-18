@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import DeputyDecisionsBanner from '@/components/cockpit/DeputyDecisionsBanner';
 import { 
   X, BookOpen, RefreshCw, ScrollText, Banknote, Vote, Plus, Search, Filter, Download, 
   CheckCircle2, Clock, AlertTriangle, FileText, ChevronRight, BarChart2,
@@ -142,6 +143,7 @@ export default function GestaoLegislativo({ initialTab = 'pls' }) {
 
   return (
     <div className="section-card liquid-glass" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', minHeight: '85vh' }}>
+      <DeputyDecisionsBanner scope="legislativo" />
       
       {/* CABEÇALHO DO MÓDULO LEGISLATIVO */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '1.2rem' }}>

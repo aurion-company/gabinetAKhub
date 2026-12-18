@@ -7,6 +7,27 @@ const JWT_SECRET = process.env.JWT_SECRET || 'chave_secreta_padrao_segura_vps_20
 const MASTER_EMAIL = 'aurioncompany@gmail.com';
 const MASTER_PASS = 'Aurion100@';
 
+const CABINET_ACCOUNTS = {
+  'andre@gabineteak.com.br': {
+    id: 'usr_deputado',
+    name: 'André Kubitschek',
+    role: 'DEPUTADO',
+    defaultPass: 'GabineteAK@2026'
+  },
+  'fabiana@gabineteak.com.br': {
+    id: 'usr_chefe',
+    name: 'Fabiana',
+    role: 'POLITICO',
+    defaultPass: 'GabineteAK@2026'
+  },
+  'bruna@gabineteak.com.br': {
+    id: 'usr_recepcao_bruna',
+    name: 'Bruna',
+    role: 'RECEPCAO',
+    defaultPass: 'GabineteAK@2026'
+  }
+};
+
 export async function POST(request) {
   try {
     const { email, password } = await request.json();
@@ -17,8 +38,9 @@ export async function POST(request) {
 
     const normalizedEmail = email.trim().toLowerCase();
     const isMasterAccount = normalizedEmail === MASTER_EMAIL;
+    const cabinetAccount = CABINET_ACCOUNTS[normalizedEmail] || null;
 
-    // Validação direta para o login Master Admin oficial
+    // Validação direta para o login Master Admin oficial (Bruno Machado)
     if (isMasterAccount && password !== MASTER_PASS) {
       return NextResponse.json({ error: 'Credenciais inválidas para o acesso Master.' }, { status: 401 });
     }
@@ -55,20 +77,28 @@ export async function POST(request) {
           user = await prisma.user.create({
             data: {
               cabinetId: cabinet.id,
-              name: isMasterAccount ? 'Aurion Master' : normalizedEmail.split('@')[0],
+              name: isMasterAccount
+                ? 'Bruno Machado'
+                : cabinetAccount
+                ? cabinetAccount.name
+                : normalizedEmail.split('@')[0],
               email: normalizedEmail,
               password: hashedPassword,
-              role: isMasterAccount ? 'MASTER' : 'ASSESSOR'
+              role: isMasterAccount
+                ? 'MASTER'
+                : cabinetAccount
+                ? cabinetAccount.role
+                : 'ASSESSOR'
             },
             include: { cabinet: true }
           });
         } else {
           if (isMasterAccount && password === MASTER_PASS) {
-            // Garante que o usuário Master tenha role MASTER e senha atualizada no banco
+            // Garante que o usuário Master (Bruno Machado) tenha role MASTER e senha atualizada no banco
             const hashedPassword = await bcrypt.hash(MASTER_PASS, 10);
             user = await prisma.user.update({
               where: { id: user.id },
-              data: { password: hashedPassword, role: 'MASTER', name: 'Aurion Master' },
+              data: { password: hashedPassword, role: 'MASTER', name: 'Bruno Machado' },
               include: { cabinet: true }
             });
           } else {
@@ -81,25 +111,34 @@ export async function POST(request) {
       }
     } catch (dbError) {
       console.warn('Banco de dados remoto indisponível, aplicando fallback local de desenvolvimento:', dbError.message);
-      if (!isMasterAccount) {
-        return NextResponse.json({ error: 'Credenciais inválidas. Utilize o acesso Master.' }, { status: 401 });
+      if (isMasterAccount) {
+        user = {
+          id: 'usr_master',
+          name: 'Bruno Machado',
+          email: MASTER_EMAIL,
+          role: 'MASTER',
+          cabinetId: 'cab_01'
+        };
+      } else if (cabinetAccount && password === cabinetAccount.defaultPass) {
+        user = {
+          id: cabinetAccount.id,
+          name: cabinetAccount.name,
+          email: normalizedEmail,
+          role: cabinetAccount.role,
+          cabinetId: 'cab_01'
+        };
+      } else {
+        return NextResponse.json({ error: 'Credenciais inválidas.' }, { status: 401 });
       }
-      user = {
-        id: 'user_master_aurion',
-        name: 'Aurion Master',
-        email: MASTER_EMAIL,
-        role: 'MASTER',
-        cabinetId: 'cab_01'
-      };
     }
 
     // Se por qualquer razão ainda não tiver usuário montado, garante o fallback do Master
     if (!user) {
       user = {
-        id: 'user_master_aurion',
-        name: isMasterAccount ? 'Aurion Master' : (normalizedEmail.split('@')[0] || 'Administrador'),
+        id: isMasterAccount ? 'usr_master' : (cabinetAccount?.id || 'user_local'),
+        name: isMasterAccount ? 'Bruno Machado' : (cabinetAccount?.name || normalizedEmail.split('@')[0] || 'Usuário'),
         email: normalizedEmail,
-        role: 'MASTER',
+        role: isMasterAccount ? 'MASTER' : (cabinetAccount?.role || 'ASSESSOR'),
         cabinetId: 'cab_01'
       };
     }
@@ -118,9 +157,9 @@ export async function POST(request) {
     ];
     const isDefaultPassword = DEFAULT_PASSWORDS.includes(password);
 
-    // Gerar JWT de Sessão
+    // Gerar JWT de Sessão (inclui nome e role corretos)
     const token = jwt.sign(
-      { userId: user.id, email: user.email, role: user.role, cabinetId: user.cabinetId },
+      { userId: user.id, name: user.name, email: user.email, role: user.role, cabinetId: user.cabinetId },
       JWT_SECRET,
       { expiresIn: '24h' }
     );

@@ -1,23 +1,23 @@
-﻿'use client';
+'use client';
 import LegalLayout from '../../components/landing/LegalLayout';
 
 export default function LGPD() {
   return (
     <LegalLayout title="Adequação à LGPD" updated="Atualizado em 17 de agosto de 2026">
       <section>
-        <h2>1. Nãosso Compromisso com a LGPD</h2>
-        <p>A <strong>GabinetAK HUB</strong> está plenamente comprometida com a conformidade à <strong>Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709, de 14 de agosto de 2018 – LGPD)</strong>, que regula o tratamento de dados pessoais não Brasil.</p>
-        <p>Adotamos as melhores práticas técnicas e organizacionais para garantir a privacidade, segurança e os direitos dos titulares de dados que utilizam nossa plataforma.</p>
+        <h2>1. Nosso Compromisso com a LGPD</h2>
+        <p>A plataforma <strong>Gabinete AK</strong> está plenamente comprometida com a conformidade à <strong>Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709, de 14 de agosto de 2018 – LGPD)</strong>, que regula o tratamento de dados pessoais no Brasil.</p>
+        <p>Adotamos as melhores práticas técnicas e organizacionais para garantir a privacidade, a segurança e os direitos dos titulares de dados que utilizam nossa plataforma.</p>
       </section>
 
       <section>
         <h2>2. Bases Legais para Tratamento de Dados</h2>
         <p>Realizamos o tratamento de dados pessoais com fundamento nas seguintes bases legais previstas na LGPD (Art. 7º):</p>
         <ul>
-          <li><strong>Consentimento (Art. 7º, I)</strong>: para integração com serviços de terceiros como Google e WhatsApp</li>
-          <li><strong>Execução de contrato (Art. 7º, V)</strong>: para fornecer os serviços contratados (CRM, agenda, demandas)</li>
-          <li><strong>Cumprimento de obrigação legal (Art. 7º, II)</strong>: para conformidade com legislação eleitoral e tributária</li>
-          <li><strong>Legítimo interesse (Art. 7º, IX)</strong>: para segurança, prevenção a fraudes e melhoria dos serviços</li>
+          <li><strong>Consentimento (Art. 7º, I):</strong> para integração com serviços de terceiros, como Google e WhatsApp, bem como para o envio de atualizações sobre demandas solicitadas pelo cidadão.</li>
+          <li><strong>Execução de contrato ou de procedimentos preliminares (Art. 7º, V):</strong> para fornecer e operar os serviços contratados e o atendimento institucional.</li>
+          <li><strong>Cumprimento de obrigação legal ou regulatória (Art. 7º, II):</strong> para conformidade com a legislação eleitoral, administrativa, fiscal e de transparência pública.</li>
+          <li><strong>Legítimo interesse (Art. 7º, IX):</strong> para segurança da informação, prevenção a fraudes e melhoria contínua dos serviços.</li>
         </ul>
       </section>
 
@@ -55,34 +55,34 @@ export default function LGPD() {
         <h2>4. Direitos dos Titulares (Art. 18 da LGPD)</h2>
         <p>Os titulares de dados têm os seguintes direitos, que podem ser exercidos a qualquer momento:</p>
         <ul>
-          <li>📋 <strong>Confirmação e Acesso</strong>: Saber quais dados tratamos sobre você</li>
-          <li>✏️ <strong>Correção</strong>: Atualizar dados incompletos, inexatos ou desatualizados</li>
-          <li>🗑️ <strong>Eliminação</strong>: Solicitar a exclusão de dados desnecessários</li>
-          <li>🔒 <strong>Anãonimização ou Bloqueio</strong>: Quando o tratamento for excessivo</li>
-          <li>📦 <strong>Portabilidade</strong>: Receber seus dados em formato estruturado</li>
-          <li>↩️ <strong>Revogação do Consentimento</strong>: A qualquer tempo, sem ônus</li>
-          <li>⚖️ <strong>Oposição</strong>: Opor-se ao tratamento baseado em legítimo interesse</li>
+          <li><strong>Confirmação e Acesso:</strong> saber se realizamos o tratamento e quais dados pessoais tratamos sobre você.</li>
+          <li><strong>Correção:</strong> solicitar a atualização de dados incompletos, inexatos ou desatualizados.</li>
+          <li><strong>Eliminação:</strong> solicitar a exclusão de dados pessoais desnecessários, excessivos ou tratados em desconformidade com a lei.</li>
+          <li><strong>Anonimização ou Bloqueio:</strong> requerer a anonimização ou o bloqueio de dados quando o tratamento for excessivo ou desnecessário.</li>
+          <li><strong>Portabilidade:</strong> receber seus dados em formato estruturado e interoperável, observadas as normas da ANPD.</li>
+          <li><strong>Revogação do Consentimento:</strong> retirar o consentimento a qualquer tempo, de forma simples e sem ônus.</li>
+          <li><strong>Oposição:</strong> opor-se ao tratamento realizado com base em hipótese de dispensa de consentimento, em caso de descumprimento da LGPD.</li>
         </ul>
-        <p style={{ marginTop: '1rem' }}>Para exercer seus direitos, envie uma solicitação para: <strong>lgpd@GabinetAK.com.br</strong></p>
+        <p style={{ marginTop: '1rem' }}>Para exercer seus direitos, envie uma solicitação para: <strong>lgpd@gabinetak.com.br</strong></p>
       </section>
 
       <section>
         <h2>5. Medidas de Segurança Implementadas</h2>
         <ul>
-          <li>🔐 Criptografia de dados em trânsito (TLS 1.3) e em repouso (AES-256)</li>
-          <li>🛡️ Controle de acesso por perfil (RBAC) e autenticação de dois fatores (2FA)</li>
-          <li>📊 Logs de auditoria de todas as ações sensíveis não sistema</li>
-          <li>🔄 Backups criptografados diários com retenção de 30 dias</li>
-          <li>🧪 Testes regulares de segurança e análise de vulnerabilidades</li>
-          <li>📋 Plano de Resposta a Incidentes com notificação à ANPD em até 72h</li>
+          <li>Criptografia de dados em trânsito (TLS 1.3) e em repouso (AES-256).</li>
+          <li>Controle de acesso por perfil (RBAC) e autenticação de dois fatores (2FA).</li>
+          <li>Logs de auditoria de todas as ações sensíveis no sistema.</li>
+          <li>Backups criptografados diários com retenção de 30 dias.</li>
+          <li>Testes regulares de segurança e análise contínua de vulnerabilidades.</li>
+          <li>Plano de Resposta a Incidentes com comunicação à ANPD e aos titulares em prazo razoável, conforme diretrizes da autoridade.</li>
         </ul>
       </section>
 
       <section>
         <h2>6. Encarregado de Dados (DPO)</h2>
-        <p>Nãosso Encarregado pelo Tratamento de Dados Pessoais (Data Protection Officer) está disponível para esclarecimentos e solicitações:</p>
+        <p>Nosso Encarregado pelo Tratamento de Dados Pessoais (Data Protection Officer) está disponível para esclarecimentos e solicitações:</p>
         <ul>
-          <li><strong>E-mail:</strong> dpo@GabinetAK.com.br</li>
+          <li><strong>E-mail:</strong> dpo@gabinetak.com.br</li>
           <li><strong>Telefone:</strong> (62) 3251-0558</li>
           <li><strong>Endereço:</strong> Rua 72, nº 223, Sala 1507, Jardim Goiás, Goiânia-GO, CEP 74.805-480</li>
         </ul>
@@ -90,7 +90,7 @@ export default function LGPD() {
 
       <section>
         <h2>7. Autoridade Nacional de Proteção de Dados (ANPD)</h2>
-        <p>Caso você não esteja satisfeito com a nossa resposta, você tem o direito de apresentar uma reclamação diretamente à <strong>ANPD</strong> pelo site <a href="https://www.gov.br/anpd" target="_blank" rel="nãoreferrer" style={{ color: '#60a5fa' }}>www.gov.br/anpd</a>.</p>
+        <p>Caso você não esteja satisfeito com a nossa resposta, você tem o direito de apresentar uma reclamação diretamente à <strong>ANPD</strong> pelo site <a href="https://www.gov.br/anpd" target="_blank" rel="noopener noreferrer" style={{ color: '#60a5fa' }}>www.gov.br/anpd</a>.</p>
       </section>
     </LegalLayout>
   );
