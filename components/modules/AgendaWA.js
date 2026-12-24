@@ -294,6 +294,7 @@ export default function AgendaWA() {
   const [selectedDate, setSelectedDate] = useState(() => new Date());
   const [miniMonthDate, setMiniMonthDate] = useState(() => new Date());
   const [hoveredSlotKey, setHoveredSlotKey] = useState(null);
+  const [hoveredMiniDateKey, setHoveredMiniDateKey] = useState(null);
 
   // Modal de Edição / Criação / Visualização
   const [editorOpen, setEditorOpen] = useState(false);
@@ -1168,17 +1169,26 @@ export default function AgendaWA() {
                 ))}
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '4px', textAlign: 'center' }}>
+              <div
+                onMouseLeave={() => setHoveredMiniDateKey(null)}
+                style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '4px', textAlign: 'center' }}
+              >
                 {miniCalendarDays.map((cellDate, idx) => {
                   if (!cellDate) return <div key={`empty-${idx}`} style={{ height: '28px' }} />;
+                  const dateKey = formatDateKey(cellDate);
                   const isSelected = isSameDay(cellDate, selectedDate);
                   const isToday = isSameDay(cellDate, new Date());
+                  const isHoveredMini = hoveredMiniDateKey === dateKey;
                   return (
                     <button
-                      key={formatDateKey(cellDate)}
+                      key={dateKey}
                       type="button"
+                      onMouseEnter={() => setHoveredMiniDateKey(dateKey)}
+                      onFocus={() => setHoveredMiniDateKey(dateKey)}
+                      onBlur={() => setHoveredMiniDateKey(null)}
                       onClick={() => setSelectedDate(cellDate)}
                       style={{
+                        position: 'relative',
                         height: '28px',
                         width: '28px',
                         margin: '0 auto',
@@ -1186,13 +1196,32 @@ export default function AgendaWA() {
                         border: isToday && !isSelected ? '1px solid rgba(255, 214, 0, 0.7)' : 'none',
                         background: isSelected ? '#FFD600' : 'transparent',
                         color: isSelected ? '#0A224E' : '#FFFFFF',
-                        fontWeight: isSelected ? 800 : 500,
+                        fontWeight: isSelected || isHoveredMini ? 800 : 500,
                         fontSize: '0.74rem',
                         fontVariantNumeric: 'tabular-nums',
                         cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        transition: 'color 0.16s ease, transform 0.16s ease',
+                        transform: isHoveredMini && !isSelected ? 'scale(1.08)' : 'scale(1)',
                       }}
                     >
-                      {cellDate.getDate()}
+                      {isHoveredMini && !isSelected && (
+                        <motion.span
+                          layoutId="akMiniCalHoverMask"
+                          transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                          style={{
+                            position: 'absolute',
+                            inset: 0,
+                            borderRadius: '999px',
+                            background: 'rgba(255, 255, 255, 0.22)',
+                            boxShadow: 'inset 0 0 0 1px rgba(255, 214, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.22)',
+                            pointerEvents: 'none',
+                          }}
+                        />
+                      )}
+                      <span style={{ position: 'relative', zIndex: 1 }}>{cellDate.getDate()}</span>
                     </button>
                   );
                 })}
