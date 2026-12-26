@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
+import { verifyStaffToken } from '@/lib/edge-session';
 
-export function middleware(request) {
+export async function middleware(request) {
   const { pathname, search } = request.nextUrl;
   const rawHost = request.headers.get('x-forwarded-host') || request.headers.get('host') || '';
   const host = rawHost.split(',')[0].trim().toLowerCase();
@@ -75,8 +76,8 @@ export function middleware(request) {
   // - Com sessão ativa, carrega o CRM completo do Gabinete
   // ========================================================
   if (pathname === '/painel' || pathname === '/painel/') {
-    const sessionToken = request.cookies.get('gp360_session')?.value;
-    if (!sessionToken) {
+    const session = await verifyStaffToken(request.cookies.get('gp360_session')?.value);
+    if (!session) {
       const rewriteUrl = request.nextUrl.clone();
       rewriteUrl.pathname = '/acessar';
       return NextResponse.rewrite(rewriteUrl);
@@ -85,9 +86,9 @@ export function middleware(request) {
   }
 
   if (pathname.startsWith('/painel/') || pathname.startsWith('/admin')) {
-    const sessionToken = request.cookies.get('gp360_session')?.value;
+    const session = await verifyStaffToken(request.cookies.get('gp360_session')?.value);
 
-    if (!sessionToken) {
+    if (!session) {
       const loginUrl = new URL('/painel', request.url);
       loginUrl.searchParams.set('redirect', pathname + search);
       return NextResponse.redirect(loginUrl);
@@ -98,9 +99,9 @@ export function middleware(request) {
 
   // Verificar token JWT de sessão em rotas de API protegidas
   if (pathname.startsWith('/api/')) {
-    const sessionToken = request.cookies.get('gp360_session')?.value;
+    const session = await verifyStaffToken(request.cookies.get('gp360_session')?.value);
 
-    if (!sessionToken) {
+    if (!session) {
       return NextResponse.json(
         { error: 'Acesso não autorizado. Sessão restrita ao Gabinete.' },
         { status: 401 }

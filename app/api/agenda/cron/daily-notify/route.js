@@ -1,3 +1,4 @@
+import { secretMatches } from '@/lib/server-secrets';
 import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
 import { verifyActivepiecesSecret } from '@/lib/activepieces-service';
@@ -136,14 +137,14 @@ async function buildDailyMessage(todayKey, selectedCalendarIds = []) {
 export async function POST(request) {
   try {
     const body = await request.json().catch(() => ({}));
-    const expectedSecret = process.env.CRON_SECRET || 'ak_mandato_vivo_cron_07h_2026';
+    const expectedSecret = process.env.CRON_SECRET;
     const authHeader = request.headers.get('authorization') || '';
     const cronHeader = request.headers.get('x-cron-secret') || '';
     const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
 
     const isCronAuthorized =
-      bearerToken === expectedSecret ||
-      cronHeader === expectedSecret ||
+      secretMatches(bearerToken, expectedSecret) ||
+      secretMatches(cronHeader, expectedSecret) ||
       verifyActivepiecesSecret(request);
 
     const session = getSession();

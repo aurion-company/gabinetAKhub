@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
+import { denyWithoutSession } from '@/lib/auth';
 
 export async function POST(req) {
+  const denied = denyWithoutSession();
+  if (denied) return denied;
+
   try {
     const body = await req.json();
     const { token, phoneId } = body;

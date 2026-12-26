@@ -17,6 +17,8 @@ enum Role {
   ASSESSOR
   COORDENADOR
   OPERADOR
+  DEPUTADO
+  RECEPCAO
 }
 
 enum PlanTier {
@@ -73,6 +75,7 @@ model User {
   email     String   @unique
   password  String
   role      Role     @default(ASSESSOR)
+  passwordSetAt DateTime? // Nulo: precisa criar a própria senha no primeiro acesso
   avatarUrl String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

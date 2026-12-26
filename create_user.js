@@ -4,7 +4,11 @@ const prisma = new PrismaClient();
 
 async function main() {
   const email = 'aurioncompany@gmail.com';
-  const password = await bcrypt.hash('Aurion100@', 10);
+  const plainPassword = process.env.MASTER_PASSWORD || '';
+  if (plainPassword.length < 12) {
+    throw new Error('Defina MASTER_PASSWORD com pelo menos 12 caracteres antes de rodar este script.');
+  }
+  const password = await bcrypt.hash(plainPassword, 10);
   let cabinet = await prisma.cabinet.findFirst({ where: { name: 'Master System' } });
   if (!cabinet) {
     cabinet = await prisma.cabinet.create({
@@ -21,8 +25,8 @@ async function main() {
   });
   const user = await prisma.user.upsert({
     where: { email },
-    update: { password, name: 'Aurion Master', role: 'MASTER', cabinetId: cabinet.id },
-    create: { email, password, name: 'Aurion Master', role: 'MASTER', cabinetId: cabinet.id }
+    update: { password, passwordSetAt: new Date(), name: 'Aurion Master', role: 'MASTER', cabinetId: cabinet.id },
+    create: { email, password, passwordSetAt: new Date(), name: 'Aurion Master', role: 'MASTER', cabinetId: cabinet.id }
   });
   console.log('Master user configured successfully: ' + user.email);
 }

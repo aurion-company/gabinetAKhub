@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server';
+import { denyWithoutSession } from '@/lib/auth';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
 export async function POST(request) {
+  const denied = denyWithoutSession();
+  if (denied) return denied;
+
   try {
     const { action, pixelId, capiToken, adAccountId, eventName, eventData } = await request.json();
 

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { denyWithoutSession } from '@/lib/auth';
 import path from 'path';
 import { uploadToR2, isR2Configured, detectContentType } from '@/lib/r2';
 
@@ -41,6 +42,9 @@ function sanitizeFilename(name = 'arquivo') {
  * Protegido por sessão autenticada no middleware (gp360_session).
  */
 export async function POST(request) {
+  const denied = denyWithoutSession();
+  if (denied) return denied;
+
   try {
     if (!isR2Configured()) {
       return NextResponse.json(

@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
+import { denyWithoutSession } from '@/lib/auth';
 
 export async function POST(request) {
+  const denied = denyWithoutSession();
+  if (denied) return denied;
+
   try {
     const { to, subject, html } = await request.json();
     const resendKey = process.env.RESEND_API_KEY;

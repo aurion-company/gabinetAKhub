@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { denyWithoutSession } from '@/lib/auth';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
@@ -6,6 +7,9 @@ const prisma = new PrismaClient();
 // GET /api/cabinets
 // Retorna a lista de gabinetes (tenants) para o painel Master Admin
 export async function GET(request) {
+  const denied = denyWithoutSession(['MASTER']);
+  if (denied) return denied;
+
   try {
     const cabinets = await prisma.cabinet.findMany({
       orderBy: { createdAt: 'desc' },
@@ -25,6 +29,9 @@ export async function GET(request) {
 // POST /api/cabinets
 // Provisiona um novo gabinete (tenant)
 export async function POST(request) {
+  const denied = denyWithoutSession(['MASTER']);
+  if (denied) return denied;
+
   try {
     const data = await request.json();
     
@@ -54,6 +61,9 @@ export async function POST(request) {
 // PATCH /api/cabinets
 // Atualiza o status de inscrição de um gabinete (tenant)
 export async function PATCH(request) {
+  const denied = denyWithoutSession(['MASTER']);
+  if (denied) return denied;
+
   try {
     const { id, subscriptionStatus } = await request.json();
 
