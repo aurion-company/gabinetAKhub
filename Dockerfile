@@ -6,19 +6,9 @@ FROM node:20-alpine AS builder
 RUN apk add --no-cache libc6-compat git openssl
 WORKDIR /app
 
-# Invalida o cache para garantir que sempre baixe a última versão do master
-ARG CACHEBUST=20261218_v2
-
-# Copia arquivos do contexto local se existirem
+# O código vem do repositório configurado no Coolify (com acesso autorizado), sem baixar cópia pública
 COPY . .
-
-# Garante que o repositório completo e atualizado do GitHub esteja presente no build
-RUN echo "==> Verificando e atualizando código fonte do GabinetAK HUB..." && \
-    rm -rf /tmp/repo && \
-    git clone --depth 1 -b master https://github.com/aurion-company/gabinetAKhub.git /tmp/repo && \
-    cp -rf /tmp/repo/. /app/ && \
-    rm -rf /tmp/repo && \
-    echo "==> Repositório sincronizado com sucesso!"
+RUN test -f package.json || (echo "ERRO: código-fonte ausente. No Coolify, conecte a aplicação ao repositório do GitHub." && exit 1)
 
 ENV NEXT_TELEMETRY_DISABLED=1
 

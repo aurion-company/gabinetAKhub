@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
+import { denyWithoutSession } from '@/lib/auth';
 
 export async function GET(req) {
+  const denied = denyWithoutSession();
+  if (denied) return denied;
+
   // MOCK: Em produção, essa rota vai se comunicar via fetch com o servidor 
   // do Evolution API ou Z-API e retornar o base64 do QR code.
 

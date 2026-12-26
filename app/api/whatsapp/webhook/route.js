@@ -1,3 +1,4 @@
+import { secretMatches } from '@/lib/server-secrets';
 import { NextResponse } from 'next/server';
 import {
   findDemandByIdOrProtocol,
@@ -84,9 +85,9 @@ export async function GET(request) {
   const token = searchParams.get('hub.verify_token');
   const challenge = searchParams.get('hub.challenge');
 
-  const expectedToken = process.env.WHATSAPP_VERIFY_TOKEN || 'gabinetak_webhook_verify_2026';
+  const expectedToken = process.env.WHATSAPP_VERIFY_TOKEN;
 
-  if (mode === 'subscribe' && token === expectedToken) {
+  if (mode === 'subscribe' && secretMatches(token, expectedToken)) {
     return new NextResponse(challenge || 'OK', { status: 200 });
   }
 

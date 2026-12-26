@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
+import { denyWithoutSession } from '@/lib/auth';
 import { generateAuditHash, anãonymizeVoter } from '../../../lib/security';
 
 export async function POST(request) {
+  const denied = denyWithoutSession();
+  if (denied) return denied;
+
   try {
     const { action, voterId, operatorUserId } = await request.json();
 

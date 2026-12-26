@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server';
+import { denyWithoutSession } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { prepareVoterForSave, prepareVoterForResponse } from '@/lib/security';
 
 export async function GET(request) {
+  const denied = denyWithoutSession();
+  if (denied) return denied;
+
   try {
     const { searchParams } = new URL(request.url);
     const cabinetId = searchParams.get('cabinetId') || 'cab_01';
@@ -29,6 +33,9 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
+  const denied = denyWithoutSession();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const cabinetId = body.cabinetId || 'cab_01';

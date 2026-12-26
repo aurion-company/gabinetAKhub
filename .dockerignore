@@ -5,4 +5,5 @@ node_modules
 *.log
 _scripts_antigos
 .env.local
-
+.env
+.env.*.local

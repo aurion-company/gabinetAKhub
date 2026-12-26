@@ -3,12 +3,13 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import { encryptData } from '@/lib/security';
 import { getClientIp } from '@/lib/rate-limit';
+import { getJwtSecret } from '@/lib/server-secrets';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'gabinetak_hub_jwt_secret_2026_hetzner';
 const CITIZEN_PORTAL_TAG = 'Cadastro no Portal Cidadão Gabinete HUB AK';
 
 export async function POST(request) {
   try {
+    const jwtSecret = getJwtSecret();
     const { name, email, phone, city, password } = await request.json();
 
     if (!name || !email || !password) {
@@ -95,7 +96,7 @@ export async function POST(request) {
     // Gera token de sessão cidadã
     const token = jwt.sign(
       { userId: voterUser.id, email: voterUser.email, role: 'CIDADAO', name: voterUser.name },
-      JWT_SECRET,
+      jwtSecret,
       { expiresIn: '7d' }
     );
 
