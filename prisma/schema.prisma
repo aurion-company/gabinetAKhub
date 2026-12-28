@@ -63,6 +63,7 @@ model Cabinet {
   bioPages             BioPage[]
   automationFlows      AutomationFlow[]
   flowSessions         FlowSession[]
+  smsCampaigns         SmsCampaign[]
 }
 
 model User {
@@ -593,7 +594,85 @@ model GoogleEventLink {
   @@unique([integrationId, eventId])
 }
 
+// =======================================================
+// CAMPANHAS DE SMS EM FILA (lib/sms)
+// =======================================================
 
+enum SmsCampaignStatus {
+  draft // criada; nada é enviado até ser iniciada
+  running
+  paused
+  completed
+  canceled
 
+  @@map("sms_campaign_status")
+}
 
+enum SmsDispatchStatus {
+  pending
+  sent
+  delivered
+  failed
+  opted_out
 
+  @@map("sms_dispatch_status")
+}
+
+model SmsCampaign {
+  id                 String            @id @default(uuid())
+  cabinetId          String            @map("cabinet_id")
+  cabinet            Cabinet           @relation(fields: [cabinetId], references: [id], onDelete: Cascade)
+  name               String
+  message            String
+  status             SmsCampaignStatus @default(draft)
+  idempotencyKey     String            @unique @map("idempotency_key") // SHA-256 de gabinete + nome + texto
+  segments           Int
+  totalRecipients    Int               @map("total_recipients") // sem os bloqueados por opt-out
+  estimatedCostCents Int               @map("estimated_cost_cents")
+  startedAt          DateTime?         @map("started_at")
+  completedAt        DateTime?         @map("completed_at")
+  createdAt          DateTime          @default(now()) @map("created_at")
+  updatedAt          DateTime          @updatedAt @map("updated_at")
+  dispatches         SmsDispatchLog[]
+
+  @@index([cabinetId, createdAt])
+  @@map("sms_campaigns")
+}
+
+model SmsDispatchLog {
+  id                 String            @id @default(uuid())
+  campaignId         String            @map("campaign_id")
+  campaign           SmsCampaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  phoneE164          String            @map("phone_e164")
+  idempotencyKey     String            @unique @map("idempotency_key") // SHA-256 de campanha + telefone
+  status             SmsDispatchStatus @default(pending)
+  provider           String?
+  providerMessageId  String?           @map("provider_message_id")
+  estimatedCostCents Int               @map("estimated_cost_cents")
+  attempts           Int               @default(0)
+  nextAttemptAt      DateTime          @default(now()) @map("next_attempt_at")
+  lockedBy           String?           @map("locked_by") // worker que reservou o envio
+  lockedUntil        DateTime?         @map("locked_until")
+  sendingAt          DateTime?         @map("sending_at") // chamada ao provedor em andamento
+  lastErrorCode      String?           @map("last_error_code")
+  sentAt             DateTime?         @map("sent_at")
+  deliveredAt        DateTime?         @map("delivered_at")
+  createdAt          DateTime          @default(now()) @map("created_at")
+  updatedAt          DateTime          @updatedAt @map("updated_at")
+
+  @@unique([campaignId, phoneE164])
+  @@index([status, nextAttemptAt])
+  @@index([providerMessageId])
+  @@index([phoneE164])
+  @@map("sms_dispatch_logs")
+}
+
+// Vale para todos os gabinetes: quem pediu para sair não recebe SMS de nenhuma campanha.
+model SmsOptOut {
+  id        String   @id @default(uuid())
+  phoneE164 String   @unique @map("phone_e164")
+  source    String // webhook_reply | webhook_status | manual
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("sms_opt_outs")
+}
